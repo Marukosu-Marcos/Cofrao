@@ -4,6 +4,7 @@
 //    VEU_CORE_DIR apontar para a pasta do pacote, FORA deste repositorio. Sem ele, vira um modulo vazio
 //    e o seletor mostra "not installed". O build nunca falha por falta do Véu.
 import { historico } from "./historico.mjs";
+import { politicaCofre, politicaCombinado, metaCsp } from "./csp.mjs";
 import { defineConfig } from "vite";
 import { createReadStream, readFileSync, existsSync } from "node:fs";
 import path from "node:path";
@@ -68,6 +69,8 @@ function soNode() {
 // Tela do Combinado (arquivo unico, sem dependencias) servida no mesmo endereco do cofre: /combinado.html
 function paginaCombinado() {
   const ARQ = path.join(RAIZ, "combinado", "index.html");
+  // A CSP entra logo depois do charset; os dois scripts da pagina sao liberados pelo sha256 do proprio texto.
+  const comCsp = (html) => html.replace(/<meta charset="utf-8">/i, (m) => m + "\n" + metaCsp(politicaCombinado(html)));
   return {
     name: "cofrao-pagina-combinado",
     configureServer(server) {
@@ -75,19 +78,29 @@ function paginaCombinado() {
         const rota = req.url?.split("?")[0];
         if (rota !== "/combinado.html" && rota !== "/combinado") return next();
         res.setHeader("content-type", "text/html; charset=utf-8");
-        createReadStream(ARQ).pipe(res);
+        res.end(comCsp(readFileSync(ARQ, "utf8")));
       });
     },
     generateBundle() {
-      this.emitFile({ type: "asset", fileName: "combinado.html", source: readFileSync(ARQ) });
+      this.emitFile({ type: "asset", fileName: "combinado.html", source: comCsp(readFileSync(ARQ, "utf8")) });
     },
+  };
+}
+
+// CSP da pagina do cofre (regras e motivos em csp.mjs). Vai como <meta> para valer em qualquer hospedagem estatica.
+function csp() {
+  let dev = false;
+  return {
+    name: "cofrao-csp",
+    configResolved(c) { dev = c.command === "serve"; },
+    transformIndexHtml: { order: "post", handler: () => [{ tag: "meta", attrs: { "http-equiv": "Content-Security-Policy", content: politicaCofre({ dev }) }, injectTo: "head-prepend" }] },
   };
 }
 
 export default defineConfig({
   root: AQUI,
   define: { __HISTORICO_ZK__: JSON.stringify(historico(RAIZ)) },
-  plugins: [veuOpcional(), soNode(), artefatosZk(), paginaCombinado()],
+  plugins: [veuOpcional(), soNode(), artefatosZk(), paginaCombinado(), csp()],
   server: { fs: { allow: [RAIZ] } },
   optimizeDeps: { exclude: ["@nymproject/mix-fetch", "@nymproject/mix-tunnel", "@veu/core"] },
   build: { outDir: path.join(AQUI, "dist"), emptyOutDir: true, target: "esnext", chunkSizeWarningLimit: 30000 },

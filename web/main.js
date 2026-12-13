@@ -41,7 +41,7 @@ let transporte = direto;
 
 function registrar(chamada, nomeTransporte, status, ms) {
   const tr = document.createElement("tr");
-  tr.innerHTML = `<td>${new Date().toLocaleTimeString()}</td><td>${esc(chamada)}</td><td class="${nomeTransporte === nomeTela(direto.nome) ? "" : "t-privado"}">${esc(nomeTransporte)}</td><td>${esc(status)}</td><td>${ms}</td>`;
+  tr.innerHTML = `<td>${new Date().toLocaleTimeString()}</td><td>${esc(chamada)}</td><td class="${nomeTransporte === nomeTela(direto.nome) ? "" : "t-privado"}">${esc(nomeTransporte)}</td><td>${esc(status)}</td><td>${esc(ms)}</td>`;
   $("log").prepend(tr);
   $("conta-log").textContent = $("log").children.length;
 }

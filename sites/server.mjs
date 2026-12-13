@@ -25,8 +25,11 @@ const LIMITE_POR_MINUTO = Number(process.env.LIMITE_POR_MINUTO) || 120; // /desa
 const LIMITE_CADASTRO_POR_MINUTO = Number(process.env.LIMITE_CADASTRO_POR_MINUTO) || 20;
 
 const ipDe = (req) => req.socket.remoteAddress || "?";
+// Chave do limite = IP + rota CONHECIDA. Uma URL inventada cai em "outra": um IP nao enche a tabela com 10 mil URLs.
+const ROTAS_LIMITADAS = new Set(["/desafio", "/entrar", "/cadastro", "/revogar"]);
+export const chaveDoLimite = (ip, url) => ip + "|" + (ROTAS_LIMITADAS.has(url) ? url : "outra");
 function limitar(limitador, req, res) {
-  if (limitador.permitir(ipDe(req) + "|" + req.url)) return false;
+  if (limitador.permitir(chaveDoLimite(ipDe(req), req.url))) return false;
   responder(res, 429, { erro: "muitas requisicoes; tente de novo em 1 minuto" }, req);
   return true;
 }
