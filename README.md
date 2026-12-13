@@ -37,7 +37,7 @@ Você precisa do Node.js 22 ou mais novo (`node -v`), do npm e de internet. Não
 | # | Comando | O que você deve ver |
 |---|---|---|
 | 1 | `npm ci` | Instala as dependências (avisos do npm audit são esperados) |
-| 2 | `npm test` | `pass 15`, `fail 0` (sem internet) |
+| 2 | `npm test` | `pass 20`, `fail 0` (sem internet) |
 | 3 | `npm run prova:onchain` | Quatro links do stellar.expert: caso 1 `SUCCESS`, casos 2 e 3 `FAILED (contract error #5)`, caso 4 `FAILED (contract error #4)`. São transações reais na testnet, pagas por uma conta descartável criada pelo próprio programa |
 | 4 | `npm run setup:testnet` | Cria a sua conta descartável na testnet e o seu contrato access-list; termina com `is_known_root = true` e os links |
 | 5 | Terminal 1, bash: `ANCORAR_STELLAR=1 npm run sites` | `ancoragem Stellar: LIGADA` e três endereços locais (portas 4100, 4101 e 4102). Deixe rodando |
@@ -50,7 +50,7 @@ Você precisa do Node.js 22 ou mais novo (`node -v`), do npm e de internet. Não
 Se algo der errado:
 - **Porta em uso (`EADDRINUSE`)**: outro programa está usando a 4100, 4101, 4102 ou 4199. Feche esse programa e rode o comando de novo.
 - **A página mostra "Abra o seu cofre" em vez de "Crie o seu cofre"**: este navegador tem um cofre de uma execução anterior. Clique em **Apagar cofre local** (isso remove só o cofre de teste local).
-- **A entrada na lista ou a Loja Caju recusa depois que você reiniciou `npm run sites`**: o registro recomeça dos 16 membros de teste. Clique em **Apagar cofre local**, crie o cofre de novo e entre com `CONVITE-DEMO-1` (os convites voltam ao início quando o servidor reinicia).
+- **A entrada na lista ou a Loja Caju recusa depois que você reiniciou `npm run sites`**: o registro recomeça dos 16 membros de teste e os convites voltam ao início. Não precisa apagar o cofre: entre na lista de novo com `CONVITE-DEMO-1` e cada site volta a ver o mesmo pseudônimo de antes (conferido em `tests/recuperacao.test.mjs`). O membro de demonstração nº 3 entra direto, sem convite.
 - **Os passos 3 ou 4 falham com erro de rede ou do friendbot**: a testnet da Stellar ou a torneira de moedas de teste está fora do ar. Espere um minuto e rode o comando de novo; os dois podem ser repetidos sem risco. Depois do `npm ci`, `npm test` e `npm run test:e2e` funcionam sem internet; `npm run demo` precisa do RPC da testnet da Stellar.
 - **Começar do zero**: pare os dois terminais, apague a pasta `.dados` e repita a partir do passo 4.
 
@@ -93,6 +93,7 @@ Senhas vazam, são reaproveitadas e caem em golpes de página falsa (phishing). 
 ## O que ele faz
 
 - Um cofre local (arquivo cifrado, scrypt + AES-256-GCM) guarda uma identidade ZK e, para sites comuns, senhas normais.
+- Cópia de segurança: o arquivo cifrado do cofre pode ser baixado e restaurado em outro navegador com a mesma senha mestra. Quem esquece a senha mestra não recupera o cofre, nem com a cópia.
 - Você entra em uma lista de membros com um convite. Só um compromisso público sai do cofre.
 - Para entrar em um site integrado, o cofre responde ao desafio de uso único do site com uma prova Groth16: "estou na lista", presa à origem daquele site e àquele desafio.
 - O site recebe um pseudônimo estável para você (o nullifier da origem dele). Outro site recebe um pseudônimo diferente, que não dá para ligar ao primeiro.
@@ -216,7 +217,7 @@ Contratos na testnet expiram se ninguém estende o TTL (o prazo de vida do contr
 | Privacidade de rede com Véu / Nym | **opcional, desligada por padrão**: as leituras públicas da Stellar feitas pelo cofre podem passar pela mixnet da Nym. Conferido à mão no navegador, na testnet; não há teste automatizado com a mixnet real. Todo o resto é direto |
 | Sessão depois do login, extensão de navegador, preenchimento automático | não feito |
 
-Medido na última execução (Windows, Node 24, 12/12): `npm test` 15 de 15; `npm run test:transporte` 4 de 4; `E2E_STELLAR=1 npm run test:e2e` 9 de 9 (sem internet: 8 passam e 1 é pulado). Cada login (prova + conferências) levou de 0,4 a 1,6 s no e2e; os logins na Caju com simulações na Stellar, cerca de 1,5 s.
+Medido na última execução (Windows, Node 24, 13/12): `npm test` 20 de 20; `npm run test:transporte` 4 de 4; `E2E_STELLAR=1 npm run test:e2e` 9 de 9 (sem internet: 8 passam e 1 é pulado). Cada login (prova + conferências) levou de 0,4 a 1,6 s no e2e; os logins na Caju com simulações na Stellar, cerca de 1,5 s.
 
 ## Mixnet da Nym (opcional)
 
@@ -274,7 +275,7 @@ O [Caatinga](https://www.npmjs.com/package/@caatinga/zk) é o conjunto de ferram
 ## Reproduzir
 
 1. `npm ci`
-2. `npm test` (15 testes, sem internet), `npm run test:e2e` (sem internet; acrescente `E2E_STELLAR=1` para os passos na testnet), `npm run test:stellar` (leituras na testnet).
+2. `npm test` (20 testes, sem internet), `npm run test:e2e` (sem internet; acrescente `E2E_STELLAR=1` para os passos na testnet), `npm run test:stellar` (leituras na testnet).
 3. `npm run demo` roda o fluxo inteiro em um comando; `npm run sites` + `npm run web` sobem o cofre web; `npm run prova:onchain` envia as provas aceita e recusadas; `npm run setup:testnet` cria o seu próprio contrato.
 4. Contrato: `cargo build --release --target wasm32v1-none -p access-list`; o SHA-256 do wasm deve bater com o de `deploy/testnet.json`. Testes: `cargo test -p access-list --lib`.
 5. Verificador com o Caatinga (precisa de Rust com o alvo `wasm32v1-none`, do stellar CLI e de uma identidade com saldo na testnet, por exemplo `stellar keys generate me --network testnet --fund`): `npx -y -p @caatinga/cli@3.14.1 ctg doctor --network testnet --source me`, `npx -y -p @caatinga/cli@3.14.1 ctg build verifier`, `npx -y -p @caatinga/cli@3.14.1 ctg deploy verifier --network testnet --source me --force --no-generate`. A ferramenta reescreve o `caatinga.artifacts.json` com o ID do seu contrato. Para usá-lo, implante uma instância do access-list que aponte para ele e coloque os dois IDs em `deploy/testnet.json`.

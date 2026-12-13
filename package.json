@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Prototipo local: cofre do usuario + login por prova ZK em dois sites de teste. Dados ficticios.",
   "scripts": {
-    "test": "node --test --test-force-exit tests/login.test.mjs tests/nucleo.test.mjs",
+    "test": "node --test --test-force-exit tests/login.test.mjs tests/nucleo.test.mjs tests/recuperacao.test.mjs",
     "demo": "node scripts/demo.mjs",
     "sites": "node sites/server.mjs",
     "web": "vite web --port 4199 --strictPort --host 127.0.0.1",
