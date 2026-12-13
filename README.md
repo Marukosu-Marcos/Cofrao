@@ -4,6 +4,21 @@
 
 > Hackathon prototype with fictional data. Not audited. Do not use real passwords, identities or mainnet accounts.
 
+## Como testar (jurados, uns 5 minutos)
+
+Não precisa de carteira nem de conta na Stellar. Você só precisa do Node.js 22 ou mais novo e de internet. O cofre roda no seu computador e lê a testnet da Stellar.
+
+1. Na pasta do projeto, rode `npm ci`.
+2. Em um terminal, rode `npm run sites` e deixe aberto.
+3. Em outro terminal, rode `npm run web` e abra `http://127.0.0.1:4199`.
+4. Crie o cofre com uma senha inventada de 12 ou mais caracteres e escolha **Membro de demonstração nº 3**.
+5. Clique em **Entrar na Loja Caju** e depois em **Entrar no Clube Mandacaru**. Os dois mostram `ACEITO`, cada um com um pseudônimo diferente.
+6. Clique em **Repetir a última prova**. O site mostra `REPETIÇÃO RECUSADA`.
+
+O login não envia transação: ele lê a testnet e simula o verificador. Para enviar transações reais na testnet, rode `npm run prova:onchain`. O programa cria e abastece uma conta descartável sozinho.
+
+A tela está em português. O roteiro completo, em inglês, vem a seguir.
+
 ## Judge quick start (about 5 minutes, no key from us)
 
 You need Node.js 22 or newer (`node -v`), npm and internet access. No Stellar account, no Rust, no stellar CLI. Run everything from the repo folder.
@@ -17,14 +32,14 @@ You need Node.js 22 or newer (`node -v`), npm and internet access. No Stellar ac
 | 5 | Terminal 1, bash: `ANCORAR_STELLAR=1 npm run sites` | `ancoragem Stellar: LIGADA` and three local addresses (ports 4100, 4101, 4102). Leave it running |
 |   | Terminal 1, PowerShell: `$env:ANCORAR_STELLAR='1'; npm run sites` | Same |
 | 6 | Terminal 2: `npm run web` | Vite serves the vault at `http://127.0.0.1:4199`. Leave it running |
-| 7 | Browser, `http://127.0.0.1:4199`: create a vault (fictitious password, 12+ characters, "New random identity"), click **Join** with `CONVITE-DEMO-1` | "Joined at position #16", then the new root "anchored on Stellar testnet (view transaction …)". Takes 5 to 10 seconds: it is a real transaction signed by your throwaway account |
-| 8 | Click **Sign in to Loja Caju**, then **Sign in to Clube Mandacaru**. The "Live steps" panel shows each step as it happens, with its time | `ACCEPTED` on both, with two different pseudonyms |
-| 9 | Click **Replay last proof** | `REPLAY REFUSED` |
+| 7 | Browser, `http://127.0.0.1:4199`: create a vault (fictitious password, 12+ characters, "Nova identidade aleatória"), click **Entrar** with `CONVITE-DEMO-1` | "Joined at position #16", then the new root "anchored on Stellar testnet (view transaction …)". Takes 5 to 10 seconds: it is a real transaction signed by your throwaway account |
+| 8 | Click **Entrar na Loja Caju**, then **Entrar no Clube Mandacaru**. The "Etapas ao vivo" panel shows each step as it happens, with its time | `ACEITO` on both, with two different pseudonyms |
+| 9 | Click **Repetir a última prova** | `REPETIÇÃO RECUSADA` |
 
 If something goes wrong:
 - **Port already in use (`EADDRINUSE`)**: another program is using 4100, 4101, 4102 or 4199. Close it and run the command again.
-- **The page shows "Unlock your vault" instead of "Create"**: this browser has a vault from an earlier run. Click **Delete local vault** (it only removes the local test vault).
-- **Join or Loja Caju is refused after you restarted `npm run sites`**: the registry starts again from the 16 test members, so click **Delete local vault**, create the vault again and join with `CONVITE-DEMO-1` (invites reset on restart).
+- **The page shows "Unlock your vault" instead of "Create"**: this browser has a vault from an earlier run. Click **Apagar cofre local** (it only removes the local test vault).
+- **Join or Loja Caju is refused after you restarted `npm run sites`**: the registry starts again from the 16 test members, so click **Apagar cofre local**, create the vault again and join with `CONVITE-DEMO-1` (invites reset on restart).
 - **Steps 3 or 4 fail with a network or friendbot error**: Stellar testnet or its faucet is unavailable. Wait a minute and run the command again; both are safe to repeat. After `npm ci`, `npm test` and `npm run test:e2e` work offline; `npm run demo` needs the Stellar testnet RPC.
 - **Start over**: stop both terminals, delete the `.dados` folder, and repeat from step 4.
 
@@ -145,13 +160,13 @@ npm run web        # terminal 2: web vault http://127.0.0.1:4199
 Fictitious invite codes: `CONVITE-DEMO-1`, `CONVITE-DEMO-2`, `CONVITE-DEMO-3` (single use; reset when `npm run sites` restarts).
 
 Click by click:
-1. Open `http://127.0.0.1:4199`. Under "Create your vault", type a fictitious master password (12+ chars) twice.
-2. Choose "New random identity" and click **Create vault** (stored encrypted in this browser's localStorage).
-3. In "Join a list", keep `CONVITE-DEMO-1` and click **Join**. Only the commitment is sent.
-4. In "Sign in with proof", click **Sign in to Clube Mandacaru**: accepted, a new pseudonym appears. Click again: same pseudonym.
-5. Click **Replay last proof**: the site refuses (single-use challenge).
-6. Loja Caju accepts only roots anchored on Stellar. If you ran `npm run setup:testnet` and started the sites with `ANCORAR_STELLAR=1`, your registration in step 3 sent a real `set_root` transaction signed by your own throwaway account (the tx hash is shown), so click **Sign in to Loja Caju**: accepted, with a pseudonym different from the Mandacaru one. Without that setup, the login of a brand-new member to Loja Caju stops before a proof is sent (`STOPPED`: the list root is not on Stellar, and our admin key is not in the repo); to see Caju accept in that case, click **Lock vault**, then **Delete local vault**, recreate with "Demo member #3" (public TEST secret) and sign in to both sites.
-7. Optional, Nym mixnet: keep the vault that Loja Caju accepted in step 6. Under "Network transport" choose **Nym mixnet (public SDK)** and wait for `Active` (it took 8 to 33 s here). Click **Check privacy (IP echo)**: it asks a public echo service (api.ipify.org) for your IP, directly and through the mixnet, and compares the two. Then click **Sign in to Loja Caju**: the live steps show the Stellar read going through the mixnet, and under "Technical details" the result shows `Vault check: root on Stellar … via Nym mixnet (public SDK)`, and the network log shows the transport of each registry, site and Stellar call (the IP echo calls are not logged).
+1. Open `http://127.0.0.1:4199`. Under "Crie o seu cofre", type a fictitious master password (12+ chars) twice.
+2. Choose "Nova identidade aleatória" and click **Criar cofre** (stored encrypted in this browser's localStorage).
+3. In "Join a list", keep `CONVITE-DEMO-1` and click **Entrar**. Only the commitment is sent.
+4. In "Entrar com prova", click **Entrar no Clube Mandacaru**: accepted, a new pseudonym appears. Click again: same pseudonym.
+5. Click **Repetir a última prova**: the site refuses (single-use challenge).
+6. Loja Caju accepts only roots anchored on Stellar. If you ran `npm run setup:testnet` and started the sites with `ANCORAR_STELLAR=1`, your registration in step 3 sent a real `set_root` transaction signed by your own throwaway account (the tx hash is shown), so click **Entrar na Loja Caju**: accepted, with a pseudonym different from the Mandacaru one. Without that setup, the login of a brand-new member to Loja Caju stops before a proof is sent (`PAROU`: the list root is not on Stellar, and our admin key is not in the repo); to see Caju accept in that case, click **Trancar cofre**, then **Apagar cofre local**, recreate with "Membro de demonstração nº 3" (public TEST secret) and sign in to both sites.
+7. Optional, Nym mixnet: keep the vault that Loja Caju accepted in step 6. Under "Caminho na rede" choose **Mixnet da Nym (SDK público)** and wait for `Ativo` (it took 8 to 33 s here). Click **Conferir privacidade (IP)**: it asks a public echo service (api.ipify.org) for your IP, directly and through the mixnet, and compares the two. Then click **Entrar na Loja Caju**: the live steps show the Stellar read going through the mixnet, and under "Detalhes técnicos" the result shows `Vault check: root on Stellar … via Nym mixnet (public SDK)`, and the network log shows the transport of each registry, site and Stellar call (the IP echo calls are not logged).
 8. Open `http://127.0.0.1:4101` and `:4102` to see each site's log of attempts.
 9. To see a proof rejected by the contract itself, run `npm run prova:onchain` and open the printed links.
 
@@ -204,7 +219,7 @@ Measured on the last run (Windows, Node 24, 12/12): `npm test` 15/15 pass; `npm 
 
 ## Nym mixnet (optional)
 
-Before proving, the vault asks a public Stellar RPC whether the member-list root is known. Called directly, that RPC sees the user's IP at the moment of a login. With **Nym mixnet (public SDK)** selected, that read goes through the mixnet with `@nymproject/mix-fetch` 3.1.1, so anyone can try it from this repo while the public Nym network is available.
+Before proving, the vault asks a public Stellar RPC whether the member-list root is known. Called directly, that RPC sees the user's IP at the moment of a login. With **Mixnet da Nym (SDK público)** selected, that read goes through the mixnet with `@nymproject/mix-fetch` 3.1.1, so anyone can try it from this repo while the public Nym network is available.
 
 Measured by hand on 12/12/2026, in one browser on one network (a few runs, not a benchmark):
 
