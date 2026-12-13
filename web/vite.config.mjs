@@ -4,6 +4,7 @@
 //    VEU_CORE_DIR apontar para a pasta do pacote, FORA deste repositorio. Sem ele, vira um modulo vazio
 //    e o seletor mostra "not installed". O build nunca falha por falta do Véu.
 import { historico } from "./historico.mjs";
+import { politicaCofre } from "./csp.mjs";
 import { defineConfig } from "vite";
 import { createReadStream, readFileSync, existsSync } from "node:fs";
 import path from "node:path";
@@ -65,10 +66,20 @@ function soNode() {
   };
 }
 
+// CSP da pagina do cofre (regras e motivos em csp.mjs). Vai como <meta> para valer em qualquer hospedagem estatica.
+function csp() {
+  let dev = false;
+  return {
+    name: "cofrao-csp",
+    configResolved(c) { dev = c.command === "serve"; },
+    transformIndexHtml: { order: "post", handler: () => [{ tag: "meta", attrs: { "http-equiv": "Content-Security-Policy", content: politicaCofre({ dev }) }, injectTo: "head-prepend" }] },
+  };
+}
+
 export default defineConfig({
   root: AQUI,
   define: { __HISTORICO_ZK__: JSON.stringify(historico(RAIZ)) },
-  plugins: [veuOpcional(), soNode(), artefatosZk()],
+  plugins: [veuOpcional(), soNode(), artefatosZk(), csp()],
   server: { fs: { allow: [RAIZ] } },
   optimizeDeps: { exclude: ["@nymproject/mix-fetch", "@nymproject/mix-tunnel", "@veu/core"] },
   build: { outDir: path.join(AQUI, "dist"), emptyOutDir: true, target: "esnext", chunkSizeWarningLimit: 30000 },
