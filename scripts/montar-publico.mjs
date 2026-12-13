@@ -52,6 +52,9 @@ function conferir(pasta) {
 async function montar({ nome, fontes, origem, commit, acrescimos }) {
   const destino = path.join(SAIDA, nome);
   await build({ configFile: path.join(fontes, "web", "vite.config.mjs"), root: path.join(fontes, "web"), logLevel: "warn", plugins: [demoNaPagina()], build: { outDir: destino, emptyOutDir: true } });
+  // versao enviada do Combinado: a pagina e um arquivo unico da tag, copiado sem mudar um byte (fica em /combinado/)
+  const combinado = path.join(fontes, "combinado", "index.html");
+  if (existsSync(combinado) && !existsSync(path.join(destino, "combinado.html"))) cpSync(combinado, path.join(destino, "combinado", "index.html"));
   writeFileSync(path.join(destino, "_headers"), CABECALHOS);
   const info = { versao: nome, origem, commit, montadoEm: new Date().toISOString(), rede: "testnet", dados: "ficticios", ancoragem: "desligada", acrescimosParaRodarSemServidor: acrescimos, nota: "O registro e os dois sites de teste rodam dentro da pagina. As leituras na testnet da Stellar sao reais." };
   writeFileSync(path.join(destino, "build-info.json"), JSON.stringify(info, null, 2) + "\n");
