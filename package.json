@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Prototipo local: cofre do usuario + login por prova ZK em dois sites de teste. Dados ficticios. Nao publicar.",
+  "description": "Prototipo local: cofre do usuario + login por prova ZK em dois sites de teste. Dados ficticios.",
   "scripts": {
     "test": "node --test --test-force-exit tests/login.test.mjs tests/nucleo.test.mjs",
     "demo": "node scripts/demo.mjs",

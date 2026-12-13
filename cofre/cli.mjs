@@ -3,7 +3,7 @@
 // --senha-env: le COFRE_SENHA do ambiente. SO para demonstracao/automacao com dados ficticios (o ambiente
 //              do processo pode ser lido por outros programas do mesmo usuario).
 // Arquivo: COFRE_ARQUIVO (padrao .dados/cofre.json). Registro: COFRE_REGISTRO (padrao http://127.0.0.1:4100).
-//   criar [--teste N]          cria o cofre (com --teste N importa o membro de TESTE N do Caatinga, segredo publico)
+//   criar [--teste N]          cria o cofre (com --teste N importa o membro de TESTE N do nosso projeto anterior, segredo publico)
 //   cadastrar <convite>        manda SO o compromisso ao registro e entra na lista
 //   entrar <url-do-site>       login por prova (sem senha)
 //   senha-guardar <site> <usuario>   site comum: o cofre pede a senha do site (sem eco) e guarda cifrada

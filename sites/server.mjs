@@ -1,7 +1,7 @@
 // Sobe, so em 127.0.0.1: o registro (4100) e os dois sites de teste (4101 e 4102).
 //  - Loja Caju (4101): raiz aceita = a que esta no access-list da Stellar testnet; prova verificada tambem no verificador on-chain (simulacao).
 //  - Clube Mandacaru (4102): raiz aceita = a do registro; prova verificada so localmente (snarkjs). Sem blockchain.
-// Dados ficticios: o registro comeca com os 16 membros de TESTE do Caatinga (segredos publicos, so para teste).
+// Dados ficticios: o registro comeca com os 16 membros de TESTE do nosso projeto anterior (segredos publicos, so para teste).
 // Seguranca basica: limite por IP em /desafio, /entrar, /cadastro; corpo ate 64 KB; teto de desafios pendentes.
 // ANCORAR_STELLAR=1: apos cada cadastro/revogacao o registro chama set_root no access-list do Cofrao (stellar CLI,
 // chave no keystore do CLI). Sem a flag, a raiz nova fica so local e /arvore diz que ela nao esta ancorada.

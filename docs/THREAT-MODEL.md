@@ -1,12 +1,12 @@
 # Threat model: Cofrão (prototype)
 
-Cofrão is a hackathon prototype with fictional data. It has had no audit. This file summarises [`docs/SECURITY-REVIEW.md`](docs/SECURITY-REVIEW.md), which has file:line references and fixes.
+Cofrão is a hackathon prototype with fictional data. It has had no audit. This file summarises [`SECURITY-REVIEW.md`](SECURITY-REVIEW.md), which has file:line references and fixes.
 
 ## 0. What is actually demonstrated
 - Local vault (Node file or browser localStorage), encrypted with scrypt (N=2^16) + AES-256-GCM.
 - Registry with single-use invites on `127.0.0.1:4100`. It keeps commitments only, and the admin can revoke with a bearer token.
 - Two demo sites on localhost:
-  - **Loja Caju** accepts only roots anchored in the Cofrão access-list on Stellar testnet (`CC6T6KZB…`). It also *simulates* the Caatinga verifier (`CCGET62Y…`).
+  - **Loja Caju** accepts only roots anchored in the Cofrão access-list on Stellar testnet (`CC6T6KZB…`). It also *simulates* our earlier project's verifier, generated with the Caatinga toolkit (`CCGET62Y…`).
   - **Clube Mandacaru** accepts the registry's roots and verifies proofs locally.
 - No login creates a Stellar transaction. The only real transactions were the admin's deploy and `set_root` (`deploy/testnet.json`).
 - All network traffic is direct. Véu/Nym is an adapter interface only, not integrated.
@@ -31,8 +31,8 @@ Cofrão is a hackathon prototype with fictional data. It has had no audit. This 
 ## 3. Trust assumptions
 1. The registry admin is honest about membership. Stellar makes root changes public and timestamped, not trustless.
 2. Sites trust **one** public RPC (`soroban-testnet.stellar.org`) for `is_known_root` and the simulation result.
-3. Groth16 soundness depends on the Caatinga multi-party ceremony. All contributors (AI agents) ran on **one machine under one operator**. Hashes match the transcript, but "at least one honest participant" is a declaration, not something we can prove.
-4. The 16 initial members are **TEST identities whose secrets are in the repo** (`lib/tree.mjs`). Anyone can prove as them, and anyone can compute their pseudonyms on every site. The anchored root on testnet contains exactly these 16 members.
+3. Groth16 soundness depends on the setup ceremony of our earlier project (several contributions, one operator; not run by the Caatinga team). All contributors (AI agents) ran on **one machine under one operator**. Hashes match the transcript, but "at least one honest participant" is a declaration, not something we can prove.
+4. The 16 initial members are **TEST identities whose secrets are in the repo** (`lib/tree.mjs`). Anyone can prove as them, and anyone can compute their pseudonyms on every site. The initial anchored root contains exactly these 16 members; later roots add demo registrations.
 5. The user's device and browser are not compromised.
 
 ## 4. Threats and mitigations per component
@@ -40,7 +40,7 @@ Cofrão is a hackathon prototype with fictional data. It has had no audit. This 
 | Component | Threat | Mitigation in code | Gap |
 |---|---|---|---|
 | Vault | Offline guessing of the master password | scrypt N=2^16, r=8, p=1; minimum 12 characters | N below current guidance (2^17); AAD does not cover the header |
-| Vault | Leak of the password through the process | none | CLI reads `COFRE_SENHA` from the environment |
+| Vault | Leak of the password through the process | CLI prompts for the master password without echo | `--senha-env` reads `COFRE_SENHA` from the environment (demos only) |
 | Vault | Tampering with the vault file | GCM tag; the error does not say whether the password was wrong or the file was altered | none |
 | Registry | Invite abuse / Sybil | single-use invites, list capped at 32, per-IP limit | invite codes are public in the repo; the operator can add any leaf |
 | Registry | Revoked member keeps access | leaf set to 0; older roots dropped from the accepted set (e2e tested) | applies to the registry policy only |

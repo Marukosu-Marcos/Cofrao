@@ -5,6 +5,10 @@ Baseline: commit `2b8ed9f` (branch `feat/cofrao-hackathon`). Line numbers refer 
 
 This is an internal review by the team. It is **not** an independent audit and must not be presented as one.
 
+Note: in this file, "Caatinga access-list/contract/admin/repo" means our own earlier project built with the Caatinga toolkit, not anything operated by the Caatinga team.
+
+Note: this is an older snapshot. Some items listed as open have since been fixed (H-2, L-2 and part of M-5), and the baseline commit `2b8ed9f` and the line numbers cited are not present in this repo.
+
 ## Summary of the actionable list (for CORE, ordered)
 
 | ID | Sev | Title | Owner | Status |
@@ -116,5 +120,5 @@ This is an internal review by the team. It is **not** an independent audit and m
 - **Canonical public inputs**: `lib/site.mjs:42` requires exactly 4 signals, all `0 ≤ x < r`; `campoDeTexto` truncates SHA-256 to 248 bits so scope/signal are always `< r`; the contract checks canonical inputs as well (`lib.rs:37-39,120`). Poseidon rejects out-of-field inputs.
 - **Registry input validation** (`lib/registro.mjs:18-21`): commitment must be canonical, non-zero, not duplicate; list capped at 32.
 - **Vault crypto**: AES-256-GCM, fresh 16-byte salt and 12-byte IV per save, auth tag checked, wrong password → generic error; secret not present in the file (unit test).
-- **Stellar code path is read-only**: `lib/stellar.mjs` only builds and simulates; no signing, no secret key in code or history (checked with regex, see `docs/PRE-PUBLISH-CHECKLIST.md`). Any claim of "on-chain verification" must say "simulated".
+- **Stellar code path is read-only**: `lib/stellar.mjs` only builds and simulates; no signing, no secret key in code or history (checked with regex). Any claim of "on-chain verification" must say "simulated".
 - **Logs**: servers do not log to console; site events store only the first 8 hex chars of the pseudonym (but see M-3).

@@ -1,4 +1,4 @@
-// Experimento: a raiz dos 16 membros de teste do Caatinga e a da Stellar? A prova passa no verificador on-chain (simulacao)?
+// Experimento: a raiz dos 16 membros de teste do nosso projeto anterior e a da Stellar? A prova passa no verificador on-chain (simulacao)?
 import { TEST_MEMBERS, commitment, buildTree } from "../lib/tree.mjs";
 import { escopoDoSite, signalDoDesafio } from "../lib/campo.mjs";
 import { poseidon } from "../lib/poseidon.mjs";

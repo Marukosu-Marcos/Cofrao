@@ -1,47 +1,64 @@
-# Cofrão: submission
+# Cofrão
 
-## English
+## 1. Name
+**Cofrão** — an open-source password vault where you log in to integrated sites by proving you belong, without sending a password, and each site sees a different pseudonym.
 
-**Cofrão** — an open-source password vault (prototype) where signing in to integrated sites takes only a zero-knowledge proof: no password sent, a different pseudonym per site, member-list root anchored on Stellar.
+## 2. Problem
+- **Passwords leak.** Sites store password hashes, and when a database leaks, reused passwords open other accounts.
+- **Centralized vaults are honeypots.** Cloud password managers keep many users' encrypted vaults in one place, so a single breach can expose many of them at once.
+- **Login exposes too much.** Typing a password sends a secret to the server. "Sign in with Google/Apple" gives a third party a record of every site you use.
+- **One identity everywhere.** The same email or account links your activity across sites.
+- **Network metadata.** Even with good cryptography, IP addresses and timing reveal who logs in where.
 
-**Problem.** Passwords leak, get reused and get phished. Social login removes passwords but gives one provider a record of where you sign in and links all your accounts.
+## 3. Solution
+Cofrão combines a local encrypted vault with "log in with a proof":
+- **Zero-knowledge login.** On integrated sites, the vault generates a zero-knowledge proof that you are on the site's member list. The secret never leaves your device; the site never receives a password.
+- **A different identity per site.** The proof is bound to the site's origin, so each site sees a stable pseudonym that is different from the one other sites see.
+- **Single-use challenge.** Each login answers a fresh random challenge that expires and cannot be replayed.
+- **Member list anchored on Stellar.** The root of the member list lives in our own Soroban contract on Stellar testnet. When anchoring is enabled with the registry admin key, each new registration updates it with a real testnet transaction. It is off by default in the public repo.
+- **Network privacy via Nym (next step).** Only an adapter interface exists today. The plan is to route calls through the Nym mixnet with Véu, our own closed-source SDK, or with Nym's public SDK so that anyone can run it. **Nothing is integrated or tested yet, and all calls are direct**, so we make no network-privacy claim.
 
-**Solution.** A local vault holds a secret ZK identity. After joining a member list with an invite (only a public commitment leaves the vault), the vault answers each site's one-time challenge with a Groth16 proof of membership bound to that site's origin and that challenge. The site learns only "a member answered", plus a pseudonym stable for that site and unlinkable to the pseudonym used on other sites.
+## 4. How it works
+1. **Create a vault.** The vault generates an identity and stores the secret locally, encrypted with scrypt + AES-GCM.
+2. **Register.** With an invite, the vault sends only a public commitment derived from the identity to the member list. The secret is never sent.
+3. **Anchor.** With anchoring enabled, the registry writes the new list root to our Soroban contract on Stellar testnet. This needs the admin key; anyone running the repo without it can use the public test member, which is already on the anchored list.
+4. **Log in.** The site sends a random single-use challenge. The vault computes a Groth16 membership proof bound to the site's origin and the challenge.
+5. **Verify.** The site checks the proof, origin, challenge and list root and accepts a per-site pseudonym. In the demo, one site also checks the root and simulates the proof verification against the Stellar testnet contracts; the other verifies locally only.
 
-**How it works.** Commitment = Poseidon(secret, trapdoor) in a depth-5 Merkle tree. Pseudonym = Poseidon(secret, scope(origin)). The proof's public inputs are root, pseudonym, scope and challenge signal; the site checks scope and challenge, verifies the proof, and checks that the root is anchored in our Soroban access-list contract on testnet. Replay, phishing (other origin) and expired challenges are refused, and end-to-end tests cover all three.
+**Why Stellar.**
+- Soroban contracts can verify Groth16 proofs over BLS12-381, and the root check is an on-chain read.
+- Low, predictable fees make a public member-list anchor practical.
+- We had already built a Groth16 verifier for Stellar testnet with the Caatinga toolkit in an earlier project (a private access list), and Cofrão reuses it.
 
-**Why Stellar.** Soroban has native BLS12-381 host functions, so a Groth16 verifier runs as a contract. The list root lives in a public contract that anyone can read, so a site does not need to trust a private database to know the current list. Reads are cheap simulations; only the admin's root update is a transaction.
+## 5. Technology
+- **Zero knowledge:** Circom 2.2.3 membership circuit (Merkle tree of depth 5) with Poseidon hashing over BLS12-381, Groth16 proofs with snarkjs 0.7.5, with a trusted-setup ceremony of 3 contributions per phase plus a public beacon, run by a single operator.
+- **Caatinga:** the Groth16 verifier was generated with the Caatinga toolkit (`ctg zk`) in our earlier project, then adapted to be immutable. We deployed it with `stellar contract deploy` because `ctg deploy verifier` passes an admin to the constructor, and the immutable version has none. `@caatinga/zk` encodes the proofs for it.
+- **Stellar:** Soroban contracts in Rust with soroban-sdk (access list with recent roots; Groth16 verifier), `@stellar/stellar-sdk` 16 for root reads and transaction simulation, stellar-cli for the root updates.
+- **Vault:** runs in Node.js and in the browser; encrypted with scrypt + AES-256-GCM (@noble/hashes, @noble/ciphers).
+- **Demo:** web interface (Vite 6), two local test sites (Node.js) and a command-line vault.
+- **Contract IDs (testnet):** Cofrão access list `CC6T6KZBVIQMEX6H3FUQQS3OTZNRCHQIHYSXPJ7COTWOY2PXAGJXAHC5`; verifier, from our earlier project, `CCGET62Y5JRYK3HW4TLKKOVNVE7SKVUDV4FKS2YXTBGL4ZXVV3BYHGW5`.
+- **Reused from our earlier project:** the circuit, its trusted setup, the verifier contract and the access-list source code. **New in Cofrão:** the vault, login bound to each site, the registry with invites, the two demo sites, the web interface, our own access-list deployment and the tests.
 
-**Tech stack (in this repo).** Node.js (ES modules), Circom circuit + snarkjs 0.7.5 (Groth16, BLS12-381), Soroban contract in Rust (soroban-sdk 27), @stellar/stellar-sdk, @noble/ciphers and @noble/hashes for the vault, node:test, Vite for the web vault.
+## 6. Status and roadmap
+**Working today (testnet prototype, fictional data only):**
+- Encrypted vault (web and command line) and identity generation. Passwords for regular sites can be stored encrypted; there is no autofill yet.
+- Registration with a single-use invite and a public commitment; Groth16 membership proof bound to site origin and challenge.
+- Two demo sites: each accepts the proof and shows a different pseudonym. A replayed proof, an expired challenge and a challenge relayed by another site are refused.
+- On Stellar testnet: when anchoring is enabled with the registry admin key (off by default in the public repo), each new registration updates the list root with a **real transaction** (`set_root`, [example](https://stellar.expert/explorer/testnet/tx/f7613032a4f8c4a35a176a582b943c9569691a868d4b7b0070975d8cdf26f94d)). Login only reads the root (`is_known_root`) and **simulates** the proof verifier (`verify_proof_embedded`); it sends no transaction.
+- The same verifier contract has checked proofs in real testnet transactions, sent from our earlier project through its own access-list contract: a [valid proof accepted](https://stellar.expert/explorer/testnet/tx/222cf65cbebd8ec1a7fe1d19a07624e235feffb394b644daea23724d3225be83) and a [tampered proof refused](https://stellar.expert/explorer/testnet/tx/d413d5b4eaa5489cce767f5bcffaddb28cc5b20fa16f881d3a043daf241795ea) (`InvalidProof`).
+- Member revocation in the local registry.
+- Automated unit and end-to-end tests of the login flow, plus a separate test against Stellar testnet. The web interface was checked by hand.
 
-**Done.** Encrypted vault; invite registration; ZK login on two demo sites with per-site pseudonyms; replay, phishing and expiry refused, revoked member refused by the registry-policy site (e2e tested); Cofrão access-list deployed on testnet with an initial root (`CC6T6KZB…AHC5`, tx hashes in README); each new registration writes the new list root on testnet with a real `set_root` transaction when the registry runs with the admin key; basic per-IP rate limiting and a cap on pending challenges; web vault that proves in the browser; proof check by simulating the on-chain verifier.
+**Next:**
+1. Member revocation on-chain; today the contract still accepts the last 6 roots.
+2. Larger member lists (new circuit and a ceremony with external contributors).
+3. Nym network privacy, measured and tested before any privacy claim.
+4. Backup and account recovery, so that a lost device or a forgotten master password does not lock the owner out, and nobody but the owner can open the vault. Not built yet.
+5. Browser extension and autofill for regular (non-integrated) sites.
+6. Independent audit of the circuit, vault and contracts.
 
-**Next.** On-chain revocation; binding proofs to a client session key; load-tested rate limiting; browser extension; larger list (new circuit and an open ceremony); Véu/Nym integration; independent review.
+**Limits we state openly:** not audited; for demo only, with fictional data; 32 members at most, and the 16 initial ones are test identities whose secrets are public; whoever runs the registry decides who is on the list; data, invites and accounts of the demo sites live in memory; a per-site pseudonym is a cryptographic property, not a guarantee of anonymity (small lists, network and timing can correlate users).
 
-**Honest limitations.** Prototype, not audited, fictional data. The 16 initial members are public TEST identities. On-chain verification at login is simulated, not a transaction. Registry/admin is trusted for membership. Anonymity set ≤ 32. Véu/Nym network privacy is a next step: lib/transporte is an adapter interface only, not integrated; our closed-source Véu SDK is not included. Circuit, ceremony and verifier contract are reused from our earlier testnet project, a private access list built with the Caatinga toolkit; the ceremony contributors ran on one machine.
-
-**Team.** Marcos Lustosa (founder, project and technical lead) · Rodrigo Schonel (research and community)
-
----
-
-## Português
-
-**Cofrão** — um cofre de senhas de código aberto (protótipo) em que entrar nos sites integrados exige só uma prova de conhecimento zero: nenhuma senha enviada, um pseudônimo diferente por site, raiz da lista de membros ancorada na Stellar.
-
-**Problema.** Senhas vazam, são reutilizadas e caem em phishing. O login social tira a senha, mas dá a um provedor o registro de onde você entra e liga todas as suas contas.
-
-**Solução.** Um cofre local guarda uma identidade ZK secreta. Depois de entrar na lista com um convite (só um compromisso público sai do cofre), o cofre responde ao desafio de uso único de cada site com uma prova Groth16 de pertença, amarrada à origem do site e ao desafio. O site só fica sabendo que "um membro respondeu", mais um pseudônimo estável para ele e impossível de ligar ao pseudônimo usado em outros sites.
-
-**Como funciona.** Compromisso = Poseidon(secret, trapdoor) numa árvore de Merkle de profundidade 5. Pseudônimo = Poseidon(secret, escopo(origem)). As entradas públicas são raiz, pseudônimo, escopo e signal do desafio; o site confere escopo e desafio, verifica a prova e checa se a raiz está ancorada no nosso contrato access-list (Soroban, testnet). Repetição, phishing (outra origem) e desafio expirado são recusados, e os testes ponta a ponta cobrem os três casos.
-
-**Por que Stellar.** O Soroban tem funções nativas de BLS12-381, então o verificador Groth16 roda como contrato. A raiz da lista fica num contrato público que qualquer um lê. As leituras são simulações baratas; só a atualização de raiz pelo admin é transação.
-
-**Tecnologias (no repositório).** Node.js (ES modules), circuito Circom + snarkjs 0.7.5 (Groth16, BLS12-381), contrato Soroban em Rust (soroban-sdk 27), @stellar/stellar-sdk, @noble/ciphers e @noble/hashes no cofre, node:test, Vite no cofre web.
-
-**Pronto.** Cofre cifrado; cadastro por convite; login ZK em dois sites de demonstração com pseudônimo por site; repetição, phishing e expiração recusados, membro revogado recusado no site com lista do registro (testes ponta a ponta); contrato access-list do Cofrão publicado na testnet com raiz inicial (hashes no README); cada cadastro novo grava a nova raiz da lista na testnet por transação real `set_root` quando o registro roda com a chave do admin; limite básico de requisições por IP e teto de desafios pendentes; cofre web que gera a prova no navegador; conferência da prova por simulação do verificador on-chain.
-
-**Próximos passos.** Revogação on-chain; amarrar a prova a uma chave de sessão do cliente; limite de requisições testado sob carga; extensão de navegador; lista maior (novo circuito e cerimônia aberta); integração Véu/Nym; revisão independente.
-
-**Limitações honestas.** Protótipo, sem auditoria, dados fictícios. Os 16 membros iniciais são identidades de TESTE públicas. A verificação on-chain no login é simulada, não é transação. O registro/admin é confiável para decidir quem entra. Conjunto de anonimato ≤ 32. Privacidade de rede via Véu/Nym é próximo passo: lib/transporte é só uma interface de adaptador, não integrada; o SDK fechado Véu não está incluído. Circuito, cerimônia e contrato verificador vêm do nosso projeto anterior na testnet, uma lista de acesso privada feita com o toolkit Caatinga; os participantes da cerimônia rodaram numa só máquina.
-
-**Equipe.** Marcos Lustosa (founder, project and technical lead) · Rodrigo Schonel (research and community)
+## 7. Team
+- **Marcos Lustosa**: founder, project and technical lead. Owns the product and the code.
+- **Rodrigo Schonel**: research and community. Problem discovery, competitor mapping, pitch, ecosystem and grants.

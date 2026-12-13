@@ -18,7 +18,7 @@ Passwords leak, get reused and get phished. "Sign in with X" fixes reuse but han
 
 ## Who it is for
 
-Developers and sites that want passwordless, privacy-preserving login for a closed community (members, customers, event guests) without running an identity provider that learns who logs in where.
+Developers and sites that want passwordless, privacy-preserving login for a closed community (members, customers, event guests) without running an identity provider that learns who logs in where. The vault does query the registry before each login, so the registry sees IP and time, but not which site.
 
 ## Architecture
 
@@ -48,7 +48,7 @@ Local demo: registry on `127.0.0.1:4100`, "Loja Caju" on `:4101` (root must be a
 
 ## How to run
 
-Prerequisites: Node.js 20+ (developed on Node 24, Windows), npm, internet access for the Stellar steps. No Stellar account or key is needed (reads and simulations only).
+Prerequisites: Node.js 22+ (developed on Node 24, Windows), npm, internet access for the Stellar steps. No Stellar account or key is needed (reads and simulations only).
 
 ```sh
 npm ci
@@ -85,7 +85,7 @@ Click by click:
 
 The web flow was checked by hand only; there is no automated browser test.
 
-CLI alternative: `node cofre/cli.mjs` (master password via `COFRE_SENHA`, fictional values only; see Known risks).
+CLI alternative: `node cofre/cli.mjs` (prompts for the master password without echo; `--senha-env` reads `COFRE_SENHA`, for demos only; fictional values only; see Known risks).
 
 ## What runs on Stellar (testnet)
 
@@ -134,8 +134,8 @@ Full list with file:line and fixes: [`docs/SECURITY-REVIEW.md`](docs/SECURITY-RE
 - **Small anonymity set** (tree depth 5 = max 32 members). Pseudonyms are unlinkable across sites cryptographically, but IP/timing can link them unless the transport hides it.
 - The proof is not bound to a client key: whoever submits a captured body first gets the login (mitigated only by single-use challenges and localhost).
 - Sites trust one public Stellar RPC for `is_known_root`.
-- CLI takes the master password from an environment variable; rate limiting is basic and untested under load.
-- Ceremony: multi-party, but all contributors were run on one machine by one operator (see `ceremony/README.md`). Artifact hashes (`zk/circuit_final.zkey` `f195c2ab…44f4`, `zk/verification_key.json` `e3e62460…2477`) match the transcript; full re-verification needs the `.ptau` and `r1cs` from our earlier project.
+- The CLI prompts for the master password without echo; `--senha-env` reads `COFRE_SENHA`, for demos only. Rate limiting is basic and untested under load.
+- Ceremony: several contributions, one operator; all contributors were run on one machine (see `ceremony/README.md`). Artifact hashes (`zk/circuit_final.zkey` `f195c2ab…44f4`, `zk/verification_key.json` `e3e62460…2477`) match the transcript; full re-verification needs the `.ptau` and `r1cs` from our earlier project.
 - No audit of circuit, contracts, vault or dependencies.
 
 ## How Caatinga is used
@@ -162,7 +162,7 @@ Not reproducible from this repo alone: recompiling the circuit and re-running th
 
 ## Reused vs new
 
-Reused from our earlier testnet project, a private access list built with the Caatinga toolkit (declared): the Circom circuit (Merkle membership depth 5 + nullifier + signal, Poseidon over BLS12-381); the proving artifacts `zk/main.wasm`, `zk/circuit_final.zkey` and `zk/verification_key.json`, which were produced in that project with the Caatinga CLI (`ctg zk build`, then `ctg zk import-ceremony` of the multi-party ceremony; the zkey SHA-256 is the same as in that project's `zk/.artifacts/zk/main/`); the Groth16 verifier already published on testnet by that project (`CCGET62Y…`, deployed there with `stellar contract deploy`, not `ctg deploy`); the access-list contract source. Third-party dependency (not ours): the npm package `@caatinga/zk` 3.14.1, used only to encode proofs for the verifier. Cofrão did not run `ctg zk init` or `ctg zk build` itself, and this repo has no Caatinga config.
+Reused from our earlier testnet project, a private access list built with the Caatinga toolkit (declared): the Circom circuit (Merkle membership depth 5 + nullifier + signal, Poseidon over BLS12-381); the proving artifacts `zk/main.wasm`, `zk/circuit_final.zkey` and `zk/verification_key.json`, which were produced in that project with the Caatinga CLI (`ctg zk build`, then `ctg zk import-ceremony` of the ceremony, which had several contributions and one operator; the zkey SHA-256 is the same as in that project's `zk/.artifacts/zk/main/`); the Groth16 verifier already published on testnet by that project (`CCGET62Y…`, deployed there with `stellar contract deploy`, not `ctg deploy`); the access-list contract source. Third-party dependency (not ours): the npm package `@caatinga/zk` 3.14.1, used only to encode proofs for the verifier. Cofrão did not run `ctg zk init` or `ctg zk build` itself, and this repo has no Caatinga config.
 
 New in Cofrão: the vault, per-origin scope and challenge binding, the registry with invites, the two demo sites and their root policies, the Cofrão access-list deployment, the transport adapters, the web vault, and the tests.
 
@@ -172,4 +172,4 @@ Véu/Nym integration (next step); on-chain revocation; bind proofs to a client s
 
 ## License
 
-Apache-2.0, see [LICENSE](LICENSE).
+Apache-2.0, see [LICENSE](LICENSE). `zk/contracts/verifier` is derived from Caatinga (MIT), see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

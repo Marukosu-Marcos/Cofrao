@@ -1,10 +1,12 @@
 # Cerimônia de setup (Groth16, bls12-381, circuito `main`) — somente testnet
 
+> Nota: esta pasta foi copiada do nosso projeto anterior. O `.ptau`, o `r1cs`, o `DEPLOY.md` e os commits do anúncio do beacon não estão neste repositório, então a cerimônia não pode ser conferida por completo a partir daqui.
+
 ## O que é
 
 A prova Groth16 precisa de uma chave de setup. Quem conhecesse a entropia usada para gerá-la poderia forjar provas. Até a v2 a chave era de **uma parte só** (`dev-single-party`): quem a gerou poderia, em tese, forjar provas.
 
-Desde a v3 a chave vem de uma **cerimônia com 3 contribuições por fase de agentes de IA independentes, operados numa só máquina**, mais um beacon público por fase:
+Desde a v3 a chave vem de uma **cerimônia com 3 contribuições por fase de agentes de IA, operados numa só máquina**, mais um beacon público por fase:
 
 - fase 1, powers of tau 2^13: subagente A, subagente B, MP Lab, e o beacon da ledger 6147810;
 - fase 2, zkey do circuito: subagente C, subagente D, MP Lab, e o beacon da ledger 6147918.
@@ -17,7 +19,7 @@ Os participantes não são independentes no sentido forte:
 - cada um gerou a entropia no próprio processo, com o CSPRNG do sistema (`crypto.randomBytes(64)`), sem registrá-la, salvá-la nem reutilizá-la (`contribute.mjs`);
 - isso não pode ser provado de fora; é uma declaração.
 
-O transcript pode ser conferido por qualquer pessoa (abaixo). A cerimônia está **aberta a contribuições externas** (seção "Como contribuir depois").
+A conferência completa não é possível só com este repositório: o .ptau, o r1cs, o DEPLOY.md e os commits citados ficam no projeto anterior. Aqui dá para conferir os hashes da zkey (zk/circuit_final.zkey) e da VK, e os beacons na Horizon. A cerimônia está **aberta a contribuições externas** (seção "Como contribuir depois").
 
 Convidado e recusou: Revisor Watari (preferiu ficar de fora para conferir de forma independente).
 
@@ -67,7 +69,7 @@ Para conferir os beacons:
   - fase 1: `https://horizon-testnet.stellar.org/ledgers/6147810`, `closed_at` 20:45:00Z, hash `215377f9…5f9d`;
   - fase 2: `https://horizon-testnet.stellar.org/ledgers/6147918`, `closed_at` 20:54:00Z, hash `b5124736…74e3`.
 - Confira que cada ledger é o primeiro com `closed_at` ≥ o horário anunciado em `ANUNCIO-BEACON.md`. A ledger anterior de cada uma (6147809 e 6147917) fechou 5 s antes.
-- Confira também que o commit de cada anúncio é anterior a esse horário (`git log -- ceremony/ANUNCIO-BEACON.md`).
+- A ordem entre o commit de cada anúncio e esse horário só pode ser conferida no projeto anterior: este repositório tem um único commit, posterior à cerimônia, e o `git log` daqui não mostra isso.
 
 Para conferir o verifier on-chain: o wasm do verifier v3 (`stellar contract fetch --id <verifier v3>`, ID em `deploy/testnet.json`) deve ter o sha256 listado em `DEPLOY.md`. A VK embutida em `zk/contracts/verifier/src/vk.rs` é a de `verification_key.json`.
 
