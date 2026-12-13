@@ -1,4 +1,4 @@
-# Cofrão
+# Cofrão ZK
 
 **Prototype.** An open-source password vault where signing in to integrated sites needs only a zero-knowledge proof: no password is sent, each site sees a different pseudonym, and the member-list root is anchored in a Soroban contract on Stellar testnet.
 
@@ -278,7 +278,15 @@ New in Cofrão: the `ctg deploy` of the verifier and the on-chain accept/reject 
 
 ## Roadmap
 
-Mixnet transport for real (non-local) sites and the registry, with an automated test; on-chain revocation; bind proofs to a client session key; rate limiting; browser extension so the "opened origin" comes from the browser; larger tree (new circuit + ceremony with external participants); independent review.
+Já funciona neste protótipo (testado na demonstração): o mesmo segredo entra em vários sites sem ligar um ao outro. Cada site vê um pseudônimo diferente, que é o `nullifier` do circuito: um número calculado a partir do segredo e do identificador do site.
+
+Planejado, ainda não feito:
+
+- **Prova enviada pela mixnet.** Hoje só as leituras públicas da Stellar feitas pelo cofre podem passar pela mixnet da Nym, e isso é opcional. O plano é o gerenciador local gerar a prova e enviá-la ao site e ao registro pela mixnet, sem revelar o IP, com teste automatizado.
+- **Extensão de navegador**, para que a origem do site aberto venha do próprio navegador.
+- **Pagamento em reais (Pix)** com um parceiro autorizado. Depende de revisão jurídica.
+- Revogação on-chain, prova ligada a uma chave de sessão do cliente e limite de tentativas.
+- Árvore maior (circuito novo e cerimônia com participantes externos) e revisão independente.
 
 ## License
 
