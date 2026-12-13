@@ -54,7 +54,7 @@ O Cofrão ZK junta um cofre local cifrado com o "entrar com uma prova":
 1. Revogação de membros on-chain; hoje o contrato ainda aceita as últimas 6 raízes.
 2. Listas de membros maiores (circuito novo e uma cerimônia com contribuintes externos).
 3. Transporte pela mixnet para sites reais e para o registro, com teste automatizado. Hoje ele cobre só as leituras da Stellar feitas pelo cofre.
-4. Backup e recuperação de conta. Feito depois da entrega: o arquivo cifrado do cofre pode ser baixado e restaurado em outro navegador, e só abre com a mesma senha mestra. Está conferido em `tests/recuperacao.test.mjs`: a cópia não traz segredo em claro, um arquivo estranho ou alterado é recusado, e cada site continua vendo o mesmo pseudônimo depois da restauração. Ainda falta: recuperar um cofre cuja senha mestra foi esquecida (hoje não tem volta, nem com a cópia), fazer a cópia de forma automática ou em mais de um lugar, e um teste automatizado dos botões de cópia na tela.
+4. Backup e recuperação de conta. Feito depois da entrega: o arquivo cifrado do cofre pode ser baixado e restaurado em outro navegador, e só abre com a mesma senha mestra. Está conferido em `tests/recuperacao.test.mjs`: a cópia não traz segredo em claro, um arquivo estranho é recusado ao restaurar, um conteúdo alterado não abre, e cada site continua vendo o mesmo pseudônimo depois da restauração. Ainda falta: recuperar um cofre cuja senha mestra foi esquecida (hoje não tem volta, nem com a cópia), fazer a cópia de forma automática ou em mais de um lugar, e um teste automatizado dos botões de cópia na tela.
 5. Extensão de navegador e preenchimento automático para sites comuns (não integrados).
 6. Auditoria independente do circuito, do cofre e dos contratos.
 

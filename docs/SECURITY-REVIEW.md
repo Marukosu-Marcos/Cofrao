@@ -5,6 +5,8 @@ Base: commit `2b8ed9f` (branch `feat/cofrao-hackathon`). Os números de linha se
 
 Esta é uma revisão interna da equipe. Ela **não** é uma auditoria independente e não deve ser apresentada como tal.
 
+Antes de hospedar o registro, revisar e ocultar detalhes dos erros de ancoragem em `/arvore`: eles podem revelar caminhos locais. Esta pendência não foi corrigida nesta rodada.
+
 Nota: neste arquivo, "access-list/contrato/administrador/repositório do Caatinga" quer dizer o nosso próprio projeto anterior, feito com o toolkit Caatinga, e não algo operado pela equipe do Caatinga.
 
 Nota: este é um retrato antigo. Alguns itens listados como abertos já foram corrigidos (H-2, L-2 e parte do M-5), e o commit de base `2b8ed9f` e os números de linha citados não existem neste repositório. Depois desta revisão, `scripts/prova-onchain.mjs` e `scripts/setup-testnet.mjs` passaram a assinar e enviar transações reais na testnet com contas descartáveis do friendbot; o caminho de login dos sites (`lib/stellar.mjs`) continua sendo simulação somente de leitura.
