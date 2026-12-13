@@ -1,4 +1,4 @@
-# Cerimônia de setup (Groth16, bls12-381, circuito `main`) — somente testnet
+# Cerimônia de setup (Groth16, bls12-381, circuito `main`), somente testnet
 
 > Nota: esta pasta foi copiada do nosso projeto anterior. O `.ptau`, o `r1cs`, o `DEPLOY.md` e os commits do anúncio do beacon não estão neste repositório, então a cerimônia não pode ser conferida por completo a partir daqui.
 
@@ -27,15 +27,15 @@ Convidado e recusou: Revisor Watari (preferiu ficar de fora para conferir de for
 
 | Arquivo | O que é | sha256 |
 |---|---|---|
-| `TRANSCRIPT.md` | participantes, hashes de cada passo, beacons, horários | — |
-| `ANUNCIO-BEACON.md` | regra do beacon, anunciada antes, com as 2 alterações (commits a7eb596, d3158b2, 1d1d55a) | — |
-| `contribute.mjs` | script usado em cada contribuição | — |
+| `TRANSCRIPT.md` | participantes, hashes de cada passo, beacons, horários | - |
+| `ANUNCIO-BEACON.md` | regra do beacon, anunciada antes, com as 2 alterações (commits a7eb596, d3158b2, 1d1d55a) | - |
+| `contribute.mjs` | script usado em cada contribuição | - |
 | `phase1/pot13_final.ptau` | powers of tau final (fase 1, preparado para a fase 2) | `cfaef33e92904190f14d19a589d34ad182319cfa1cf0048bd496fd4637368142` |
-| `phase1/verify-phase1.txt` | saída de `snarkjs powersoftau verify` | — |
+| `phase1/verify-phase1.txt` | saída de `snarkjs powersoftau verify` | - |
 | `phase2/main_final.zkey` | chave de prova final (= `zk/.artifacts/zk/main/circuit_final.zkey`) | `f195c2ab04c2f7edbf0998d16caf98b570957c85353ba0bc0555267a152f44f4` |
 | `phase2/verification_key.json` | chave de verificação (embutida no verifier v3) | `e3e6246087904890401c2d228596daf6df50a31bd91cf8f6c4c9e4615f522477` |
-| `phase2/verify-phase2.txt` | saída de `snarkjs zkey verify` | — |
-| `verify-ceremony-ctg.txt` | saída de `ctg zk verify-ceremony main` | — |
+| `phase2/verify-phase2.txt` | saída de `snarkjs zkey verify` | - |
+| `verify-ceremony-ctg.txt` | saída de `ctg zk verify-ceremony main` | - |
 
 Os arquivos intermediários (`pot13_0000…0003`, `pot13_beacon`, `main_0000…0003`) não estão no repositório. Os hashes deles estão no `TRANSCRIPT.md`. Para conferir, eles não são necessários: o `.ptau` final e o `.zkey` final carregam o histórico de todas as contribuições, e o `verify` confere a cadeia inteira.
 
