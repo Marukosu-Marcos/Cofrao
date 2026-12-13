@@ -37,7 +37,7 @@ Você precisa do Node.js 22 ou mais novo (`node -v`), do npm e de internet. Não
 | # | Comando | O que você deve ver |
 |---|---|---|
 | 1 | `npm ci` | Instala as dependências (avisos do npm audit são esperados) |
-| 2 | `npm test` | `pass 20`, `fail 0` (sem internet) |
+| 2 | `npm test` | `pass 22`, `fail 0` (sem internet) |
 | 3 | `npm run prova:onchain` | Quatro links do stellar.expert: caso 1 `SUCCESS`, casos 2 e 3 `FAILED (contract error #5)`, caso 4 `FAILED (contract error #4)`. São transações reais na testnet, pagas por uma conta descartável criada pelo próprio programa |
 | 4 | `npm run setup:testnet` | Cria a sua conta descartável na testnet e o seu contrato access-list; termina com `is_known_root = true` e os links |
 | 5 | Terminal 1, bash: `ANCORAR_STELLAR=1 npm run sites` | `ancoragem Stellar: LIGADA` e três endereços locais (portas 4100, 4101 e 4102). Deixe rodando |
@@ -161,6 +161,8 @@ npm run web        # terminal 2: cofre web http://127.0.0.1:4199
 
 Convites fictícios: `CONVITE-DEMO-1`, `CONVITE-DEMO-2`, `CONVITE-DEMO-3` (uso único; voltam ao início quando `npm run sites` reinicia).
 
+**Demonstração no navegador, sem os servidores locais.** `npm run web:demo` abre o cofre em http://127.0.0.1:4197 com o registro e os dois sites de teste rodando dentro da própria página (`lib/sites-na-pagina.mjs`); não precisa de `npm run sites`. `npm run web:publico` monta em `.dados/publico` duas pastas estáticas prontas para hospedar: `atual` (esta versão) e `enviada` (o código exato da tag de entrega, com o mesmo acréscimo, descrito em `build-info.json`). Nessa demonstração a rede entre o cofre e os sites é simulada, as leituras na testnet da Stellar são reais e não há ancoragem (nenhuma chave entra no pacote). A lista e as contas de teste ficam no navegador de quem visita; o botão **Recomeçar a demonstração** zera tudo sem apagar o cofre.
+
 Clique a clique:
 1. Abra `http://127.0.0.1:4199`. Em "Crie o seu cofre", digite duas vezes uma senha mestra fictícia (12 caracteres ou mais).
 2. Escolha "Nova identidade aleatória" e clique em **Criar cofre** (ele fica cifrado no localStorage deste navegador).
@@ -217,7 +219,7 @@ Contratos na testnet expiram se ninguém estende o TTL (o prazo de vida do contr
 | Privacidade de rede com Véu / Nym | **opcional, desligada por padrão**: as leituras públicas da Stellar feitas pelo cofre podem passar pela mixnet da Nym. Conferido à mão no navegador, na testnet; não há teste automatizado com a mixnet real. Todo o resto é direto |
 | Sessão depois do login, extensão de navegador, preenchimento automático | não feito |
 
-Medido na última execução (Windows, Node 24, 13/12): `npm test` 20 de 20; `npm run test:transporte` 4 de 4; `E2E_STELLAR=1 npm run test:e2e` 9 de 9 (sem internet: 8 passam e 1 é pulado). Cada login (prova + conferências) levou de 0,4 a 1,6 s no e2e; os logins na Caju com simulações na Stellar, cerca de 1,5 s.
+Medido na última execução (Windows, Node 24, 13/12): `npm test` 22 de 22; `npm run test:transporte` 4 de 4; `E2E_STELLAR=1 npm run test:e2e` 9 de 9 (sem internet: 8 passam e 1 é pulado). Cada login (prova + conferências) levou de 0,4 a 1,6 s no e2e; os logins na Caju com simulações na Stellar, cerca de 1,5 s.
 
 ## Mixnet da Nym (opcional)
 
@@ -275,7 +277,7 @@ O [Caatinga](https://www.npmjs.com/package/@caatinga/zk) é o conjunto de ferram
 ## Reproduzir
 
 1. `npm ci`
-2. `npm test` (20 testes, sem internet), `npm run test:e2e` (sem internet; acrescente `E2E_STELLAR=1` para os passos na testnet), `npm run test:stellar` (leituras na testnet).
+2. `npm test` (22 testes, sem internet), `npm run test:e2e` (sem internet; acrescente `E2E_STELLAR=1` para os passos na testnet), `npm run test:stellar` (leituras na testnet).
 3. `npm run demo` roda o fluxo inteiro em um comando; `npm run sites` + `npm run web` sobem o cofre web; `npm run prova:onchain` envia as provas aceita e recusadas; `npm run setup:testnet` cria o seu próprio contrato.
 4. Contrato: `cargo build --release --target wasm32v1-none -p access-list`; o SHA-256 do wasm deve bater com o de `deploy/testnet.json`. Testes: `cargo test -p access-list --lib`.
 5. Verificador com o Caatinga (precisa de Rust com o alvo `wasm32v1-none`, do stellar CLI e de uma identidade com saldo na testnet, por exemplo `stellar keys generate me --network testnet --fund`): `npx -y -p @caatinga/cli@3.14.1 ctg doctor --network testnet --source me`, `npx -y -p @caatinga/cli@3.14.1 ctg build verifier`, `npx -y -p @caatinga/cli@3.14.1 ctg deploy verifier --network testnet --source me --force --no-generate`. A ferramenta reescreve o `caatinga.artifacts.json` com o ID do seu contrato. Para usá-lo, implante uma instância do access-list que aponte para ele e coloque os dois IDs em `deploy/testnet.json`.
