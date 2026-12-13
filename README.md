@@ -96,8 +96,8 @@ Developers and sites that want passwordless, privacy-preserving login for a clos
    │ access-list contract (Cofrão) │◄──────┤ public RPC reads         │
    │ verifier (Caatinga toolkit)   │       └──────────────────────────┘
    └───────────────────────────────┘          ▲
-                                              │ future: public RPC reads via Véu/Nym
-                                              │ (adapter interface only, not integrated)
+                                              │ optional: the vault's own RPC reads
+                                              │ via the Nym mixnet (or Véu)
 ```
 
 Local demo: registry on `127.0.0.1:4100`, "Loja Caju" on `:4101` (root must be anchored on Stellar + proof also checked by simulating the on-chain verifier), "Clube Mandacaru" on `:4102` (root from the local registry, proof verified locally, no blockchain). Web vault (Vite) on `:4199`.
@@ -140,8 +140,9 @@ Click by click:
 4. In "3 · Sign in with proof", click **Sign in with proof** under **Clube Mandacaru**: accepted, a new pseudonym appears. Click again: same pseudonym.
 5. Click **Replay last proof**: the site refuses (single-use challenge).
 6. Loja Caju accepts only roots anchored on Stellar. If you ran `npm run setup:testnet` and started the sites with `ANCORAR_STELLAR=1`, your registration in step 3 sent a real `set_root` transaction signed by your own throwaway account (the tx hash is shown), so click **Sign in with proof** under **Loja Caju**: accepted, with a pseudonym different from the Mandacaru one. Without that setup, a brand-new member is **refused** by Loja Caju (our admin key is not in the repo); to see Caju accept in that case, **Delete local vault**, recreate with "Demo member #3" (public TEST secret) and sign in to both sites.
-7. Open `http://127.0.0.1:4101` and `:4102` to see each site's log of attempts.
-8. To see a proof rejected by the contract itself, run `npm run prova:onchain` and open the printed links.
+7. Optional, Nym mixnet: keep the vault that Loja Caju accepted in step 6. Under "Network transport" choose **Nym mixnet (public SDK)** and wait for `Active` (it took 8 to 33 s here). Click **Check privacy (IP echo)**: it asks a public echo service (api.ipify.org) for your IP, directly and through the mixnet, and compares the two. Then click **Sign in with proof** under **Loja Caju**: the result shows `Vault check: root on Stellar … via Nym mixnet (public SDK)`, and the network log shows the transport of each registry, site and Stellar call (the IP echo calls are not logged).
+8. Open `http://127.0.0.1:4101` and `:4102` to see each site's log of attempts.
+9. To see a proof rejected by the contract itself, run `npm run prova:onchain` and open the printed links.
 
 `npm run setup:testnet` is plain JavaScript (`@stellar/stellar-sdk`; no stellar CLI, no Rust). It generates a keypair in `.dados/testnet-admin.json` (git-ignored, never printed, stored unencrypted: testnet only), funds it with friendbot, creates a new instance of the access-list contract from the wasm already installed on testnet (admin = your account, verifier = the one deployed with `ctg deploy`), sends the initial `set_root` (16 public TEST members) and prints the stellar.expert links. Run it again and it changes nothing; delete the two files in `.dados/` to start over. While `.dados/testnet-local.json` exists, the registry and Loja Caju use your contract (`COFRAO_TESTNET_LOCAL=0` ignores it).
 
@@ -185,14 +186,32 @@ Testnet contracts expire if nobody extends their TTL, and the ring keeps only th
 | Revocation (registry policy, admin bearer token) | done & tested (e2e, Mandacaru); no on-chain revocation flow |
 | Basic per-IP rate limit, cap on pending challenges | present (CORE), not load-tested |
 | Web vault (Vite) | present; manual click-through only |
-| Véu / Nym network privacy | **next step**: `lib/transporte` is an adapter interface only, not integrated or tested end to end. Transport today: direct |
+| Véu / Nym network privacy | **optional, off by default**: the vault's public Stellar reads can go through the Nym mixnet. Checked by hand in the browser on testnet; no automated test of the live mixnet. Everything else is direct |
 | Session after login, browser extension, autofill | not done |
 
 Measured on the last run (Windows, Node 24, 12/12): `npm test` 15/15 pass; `npm run test:transporte` 4/4 pass; `E2E_STELLAR=1 npm run test:e2e` 9/9 pass (offline: 8 pass, 1 skipped). Each login (proof + checks) took about 0.4-1.6 s in the e2e run; Caju logins with Stellar simulations ~1.5 s.
 
-## Véu / Nym note
+## Nym mixnet (optional)
 
-Véu is our closed-source network-privacy SDK built on Nym. It is **not** in this repo and not required. `lib/transporte/` is an adapter interface (direct / nym / véu); Véu loads only if a developer installs it locally, and the public Nym SDK path is untested here. **Integration is a next step; we make no network-privacy claim.** All traffic today is direct (the mixnet exit could not reach the `127.0.0.1` demo sites anyway).
+Before proving, the vault asks a public Stellar RPC whether the member-list root is known. Called directly, that RPC sees the user's IP at the moment of a login. With **Nym mixnet (public SDK)** selected, that read goes through the mixnet with `@nymproject/mix-fetch` 3.1.1, so anyone can try it from this repo while the public Nym network is available.
+
+Measured by hand on 12/12/2026, in one browser on one network (a few runs, not a benchmark):
+
+| Check | Nym public SDK | Véu |
+|---|---|---|
+| Connect | 8 to 33 s | 8 to 11 s |
+| IP echo: a different IP from the direct one | yes | yes |
+| `is_known_root` read during a Loja Caju login | HTTP 200 in 6.5 to 8.1 s, login accepted (last 4 of 4 in a row) | HTTP 200 in 6.1 s, login accepted |
+
+One earlier run connected but the read timed out, and the vault refused to continue. We then switched to a new Nym client identity on every page load; the 4 runs above came after that change.
+
+What it does **not** do:
+- It is off by default; with "Direct" the RPC sees your IP.
+- It covers only the vault's own Stellar reads (and the IP echo test). The registry and the two demo sites run on `127.0.0.1` and are always called directly. Loja Caju's server makes its own direct RPC calls; in this local demo it runs on your machine, so the RPC still sees your IP from those calls. The benefit applies when the site runs on its own server.
+- It hides the IP address from the RPC, not the content of the read. Timing and the small member list can still correlate a user. It does not make anyone anonymous.
+- If the mixnet cannot connect, the UI says so and falls back to Direct. Once connected, a failed read is not retried directly: the login fails. Until the status says `Active`, calls go direct.
+
+Véu is our own closed-source SDK built on Nym. It is **not** in this repo and not required: it loads only if a developer has it installed locally.
 
 ## Known risks and limitations (threat model summary)
 
@@ -201,7 +220,7 @@ Full list with file:line and fixes: [`docs/SECURITY-REVIEW.md`](docs/SECURITY-RE
 - **TEST identities are public.** The 16 initial members use deterministic test secrets from the repo; anyone can sign in as them. They exist only to make the demo runnable.
 - Revocation works only in the local registry policy; the contract keeps the last 6 roots and has no revoke flow shown.
 - **Registry and contract admin are trusted** to decide who is on the list. Stellar makes root changes public, not trustless. Demo invite codes are public.
-- **Small anonymity set** (tree depth 5 = max 32 members). Pseudonyms are unlinkable across sites cryptographically, but IP/timing can link them unless the transport hides it.
+- **Small anonymity set** (tree depth 5 = max 32 members). Pseudonyms are unlinkable across sites cryptographically, but IP and timing can still link them: the optional Nym path covers only the vault's Stellar reads, not calls to sites or the registry.
 - The proof is not bound to a client key: whoever submits a captured body first gets the login (mitigated only by single-use challenges and localhost).
 - Sites trust one public Stellar RPC for `is_known_root`.
 - The vault reads the access-list contract ID that the site announces in its challenge; a real deployment should pin the contract per site.
@@ -242,7 +261,7 @@ New in Cofrão: the `ctg deploy` of the verifier and the on-chain accept/reject 
 
 ## Roadmap
 
-Véu/Nym integration (next step); on-chain revocation; bind proofs to a client session key; rate limiting; browser extension so the "opened origin" comes from the browser; larger tree (new circuit + ceremony with external participants); measured Nym path; independent review.
+Mixnet transport for real (non-local) sites and the registry, with an automated test; on-chain revocation; bind proofs to a client session key; rate limiting; browser extension so the "opened origin" comes from the browser; larger tree (new circuit + ceremony with external participants); independent review.
 
 ## License
 

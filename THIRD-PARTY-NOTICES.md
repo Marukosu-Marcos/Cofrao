@@ -35,3 +35,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Nym (Apache-2.0)
+
+- `@nymproject/mix-fetch` 3.1.1 (and its dependency `@nymproject/mix-tunnel` 0.3.6) is used as an npm dependency, not copied into this repo. Its package metadata declares the Apache-2.0 license. Source: https://github.com/nymtech/nym

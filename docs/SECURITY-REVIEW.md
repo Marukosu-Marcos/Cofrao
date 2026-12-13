@@ -25,7 +25,7 @@ Note: this is an older snapshot. Some items listed as open have since been fixed
 | M-5 | medium | Vault: scrypt N=2^16 below current guidance; AAD does not bind header (version, KDF params, salt) | CORE | open |
 | M-6 | medium | No Host-header check on 127.0.0.1 servers (DNS rebinding can read `/arvore`, `/estado`) | CORE | open |
 | M-7 | medium | Ceremony verification not reproducible from this repo (no `.ptau`, no `main.r1cs`, wasm hash not pinned) | docs/CORE | open (document) |
-| L-1 | low | Caret ranges in `package.json` (`@noble/*`, `@stellar/stellar-sdk`, nym, vite) | CORE | open (`npm ci` + lockfile mitigates) |
+| L-1 | low | Caret ranges in `package.json` (`@noble/*`, `@stellar/stellar-sdk`, vite; nym pinned since) | CORE | open (`npm ci` + lockfile mitigates) |
 | L-2 | low | `.gitignore` missing `target/`, `dist/`, `.env*` (an untracked `target/` already exists) | CORE/lead | open |
 | L-3 | low | Master password kept in plaintext in the `Cofre` object for the whole process | CORE | open |
 | L-4 | low | Attacker who learns a `desafioId` can burn it (consumed before validation) | - | accepted (correct for replay) |
@@ -84,7 +84,7 @@ Note: this is an older snapshot. Some items listed as open have since been fixed
 
 ### M-4. Anonymity set is tiny and partly public
 - Where: `lib/tree.mjs:4-5` (depth 5 → 32 leaves), `sites/server.mjs:73` (16 TEST leaves with public secrets).
-- Impact: Real anonymity set for a new user = (number of real members), currently 1-3 in a demo. Leaf index lower bound leaks through which root prefix is used (`lib/cliente.mjs:15`), when sites accept older roots. Pseudonyms are cryptographically unlinkable across sites (different `event_id`), but network metadata (IP, timing) links them unless the transport hides it (Nym path not yet measured).
+- Impact: Real anonymity set for a new user = (number of real members), currently 1-3 in a demo. Leaf index lower bound leaks through which root prefix is used (`lib/cliente.mjs:15`), when sites accept older roots. Pseudonyms are cryptographically unlinkable across sites (different `event_id`), but network metadata (IP, timing) links them unless the transport hides it (the optional Nym path covers only the vault's Stellar reads).
 - Fix: document; do not claim anonymity; larger tree in the future requires a new circuit and ceremony.
 
 ### M-5. Vault KDF and AAD
@@ -104,7 +104,7 @@ Note: this is an older snapshot. Some items listed as open have since been fixed
 
 ## Low
 
-- **L-1 supply chain** (`package.json`): `@noble/ciphers ^2.5.0`, `@noble/hashes ^2.5.0`, `@stellar/stellar-sdk ^16.0.1`, `@nymproject/mix-fetch-full-fat ^1.4.4`, `vite ^6.4.6` are ranges; `snarkjs 0.7.5` and `@caatinga/zk 3.14.1` pinned. `package-lock.json` exists with integrity hashes and resolves `@caatinga/zk` from the public npm registry. Fix: pin exact versions; README says `npm ci` (not `npm install`).
+- **L-1 supply chain** (`package.json`): `@noble/ciphers ^2.5.0`, `@noble/hashes ^2.5.0`, `@stellar/stellar-sdk ^16.0.1`, `@nymproject/mix-fetch-full-fat ^1.4.4`, `vite ^6.4.6` are ranges; `snarkjs 0.7.5` and `@caatinga/zk 3.14.1` pinned. Since this review, the Nym package was replaced by `@nymproject/mix-fetch`, pinned at 3.1.1. `package-lock.json` exists with integrity hashes and resolves `@caatinga/zk` from the public npm registry. Fix: pin exact versions; README says `npm ci` (not `npm install`).
 - **L-2 `.gitignore`**: only `node_modules/` and `.dados/`. Add `target/`, `dist/`, `.env*`, `*.tmp`, `test-results/`, `playwright-report/`.
 - **L-3** `lib/cofre.mjs:44,54`: password string kept on the object for re-encryption. Fix: keep the derived key + salt instead (re-use salt per file or re-derive on explicit save only).
 - **L-4** `lib/site.mjs:40`: consuming the challenge before validation is the correct anti-replay choice; side effect is that anyone who learns an id can cancel that login. Accepted.

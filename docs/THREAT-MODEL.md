@@ -9,7 +9,7 @@ Cofrão is a hackathon prototype with fictional data. It has had no audit. This 
   - **Loja Caju** accepts only roots anchored in the Cofrão access-list on Stellar testnet (`CCW4RZ6M…`, or the judge's own instance after `npm run setup:testnet`). It also *simulates* the Groth16 verifier (`CD6VCGT7…`, source from our earlier project, generated with the Caatinga toolkit and deployed with `ctg deploy`).
   - **Clube Mandacaru** accepts the registry's roots and verifies proofs locally.
 - No login creates a Stellar transaction. Real transactions are the deploys, the admin's `set_root`, and the `access()` calls sent separately by `npm run prova:onchain` (one valid proof accepted; two invalid proofs and one replay rejected). Hashes in `deploy/testnet.json`.
-- All network traffic is direct. Véu/Nym is an adapter interface only, not integrated.
+- Network traffic is direct by default. Optionally, the vault's public Stellar reads go through the Nym mixnet (public SDK) or Véu; checked by hand only. Registry and site calls are always direct.
 
 ## 0.1 What the proof guarantees
 If the Groth16 setup is sound (assumption 3) and the verifier accepts, then whoever made the proof knew:
@@ -61,7 +61,7 @@ It does **not** guarantee who the person is, that the sender is the one who gene
 | Circuit | Forged proof | Groth16 with ceremony artifacts (hashes verified) | ceremony caveat (assumption 3) |
 | Circuit | Field alias (x vs x+r) | sites require 4 inputs `< r`; contract rejects non-canonical inputs | none |
 | Contract | Unknown root accepted | `is_known_root` over a ring of the 6 latest roots; only the admin can `set_root` | no revoke; an old root stays valid until 6 newer roots push it out |
-| Network | IP/timing links pseudonyms; RPC sees who checks which root | none | Véu/Nym not integrated (roadmap) |
+| Network | IP/timing links pseudonyms; RPC sees who checks which root | optional Nym mixnet for the vault's RPC reads (hides the IP from the RPC) | off by default; registry and sites see the IP; timing and the content of the read stay visible |
 
 ## 5. What is NOT protected
 - Anonymity against network observers, the RPC or the registry (timing, IP).

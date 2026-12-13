@@ -91,7 +91,7 @@
           <p id="status-transporte" class="msg"></p>
           <p><button id="testar-transporte" class="secundario">Test: Stellar RPC getLatestLedger</button>
              <button id="testar-privacidade" class="secundario">Check privacy (IP echo)</button></p>
-          <p class="pequeno">A mixnet exit cannot reach 127.0.0.1, so the local demo sites and registry always use direct fetch. The private transport is used for the vault's public Stellar reads before proving. Each call is listed below with the transport it used.</p>
+          <p class="pequeno">A mixnet exit cannot reach 127.0.0.1, so the local demo sites and registry always use direct fetch. The private transport is used for the vault's public Stellar reads before proving. Registry, site and Stellar calls are listed below with the transport they used; the IP echo test is not.</p>
         </div>
 
         <div class="card">
@@ -116,7 +116,7 @@
       </div>
     </section>
   </main>
-  <footer>Open source · ZK proofs: Groth16 (BLS12-381) via snarkjs in the browser · Stellar testnet (reads/simulation; the registry may anchor roots) · Network transport today: direct. Nym/Véu adapters are an interface, not integrated or tested end to end.</footer>
+  <footer>Open source · ZK proofs: Groth16 (BLS12-381) via snarkjs in the browser · Stellar testnet (reads/simulation; the registry may anchor roots) · Network transport: direct by default. Optional: the vault's public Stellar reads can go through the Nym mixnet.</footer>
   <script type="module" src="./main.js"></script>
 </body>
 </html>

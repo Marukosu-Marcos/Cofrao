@@ -26,7 +26,6 @@ let ultimaProva = null; // { site, corpo } para o botao de replay
 // ---------- transporte + registro de chamadas ----------
 const direto = await criarTransporte("direto");
 let transporte = direto;
-let avisoTransporte = "";
 
 function registrar(chamada, nomeTransporte, status, ms) {
   const tr = document.createElement("tr");
@@ -52,17 +51,21 @@ function fetchAnotado(rotulo) {
 }
 const json = async (r) => { const t = await r.text(); try { return JSON.parse(t); } catch { throw new Error(`non-JSON response (${r.status})`); } };
 
+let trocaAtual = 0; // so a ultima escolha vale: uma conexao que termina tarde nao troca o transporte
 async function trocarTransporte(modo) {
   const st = $("status-transporte");
-  msg(st, modo === "direto" ? "" : "Connecting… (the Nym client can take 30 s or more)", "aviso-txt");
-  avisoTransporte = "";
+  const vez = ++trocaAtual;
+  transporte = direto;
+  msg(st, modo === "direto" ? "" : "Connecting… (can take 30 s or more). Until it says Active, calls go direct.", "aviso-txt");
   try {
     const t0 = performance.now();
-    transporte = await criarTransporte(modo);
+    const novo = await criarTransporte(modo);
+    if (vez !== trocaAtual) return;
+    transporte = novo;
     msg(st, `Active: ${transporte.nome}${modo === "direto" ? " (servers see your IP)" : ` · ready in ${Math.round(performance.now() - t0)} ms · privacy not measured yet`}`, modo === "direto" ? "" : "ok");
   } catch (e) {
-    transporte = direto;
-    avisoTransporte = modo === "nym" ? "Nym public SDK: untested/unavailable here" : "";
+    if (vez !== trocaAtual) return;
+    $("transporte").value = "direto";
     msg(st, `${String(e.message).slice(0, 200)} → falling back to Direct (your IP is visible to the Stellar RPC).`, "erro");
   }
 }
@@ -213,7 +216,11 @@ async function entrar(chave, botao, alvo) {
     let raizVault = null;
     const nomeStellar = transporte.nome;
     const stellar = {
-      raizNaStellar: async (raiz, o) => (raizVault = await raizNaStellar(raiz, { ...o, fetchImpl: fetchAnotado("Stellar RPC is_known_root (vault)") })),
+      raizNaStellar: async (raiz, o) => {
+        raizVault = await raizNaStellar(raiz, { ...o, fetchImpl: fetchAnotado("Stellar RPC is_known_root (vault)") });
+        if (raizVault.erro?.startsWith("rpc indisponivel")) throw new Error(`Stellar read failed via ${nomeStellar}. Nothing was sent to the site; try again or switch to Direct.`);
+        return raizVault;
+      },
     };
     const corpo = await prepararLogin({ cofre, desafio, origemAberta: site.url, registro, stellar });
     alvo.innerHTML = `<span class="pequeno">Proof ready in ${corpo.msProva} ms. Sending to the site…</span>`;

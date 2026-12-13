@@ -16,7 +16,7 @@ Cofrão combines a local encrypted vault with "log in with a proof":
 - **A different identity per site.** The proof is bound to the site's origin, so each site sees a stable pseudonym that is different from the one other sites see.
 - **Single-use challenge.** Each login answers a fresh random challenge that expires and cannot be replayed.
 - **Member list anchored on Stellar.** The root of the member list lives in our own Soroban contract on Stellar testnet. When anchoring is enabled with the registry admin key, each new registration updates it with a real testnet transaction. It is off by default in the public repo.
-- **Network privacy via Nym (next step).** Only an adapter interface exists today. The plan is to route calls through the Nym mixnet with Véu, our own closed-source SDK, or with Nym's public SDK so that anyone can run it. **Nothing is integrated or tested yet, and all calls are direct**, so we make no network-privacy claim.
+- **Optional Nym mixnet for the vault's Stellar reads.** Before proving, the vault asks a public Stellar RPC whether the list root is known. That read can go through the Nym mixnet with Nym's public SDK, so the RPC does not see the user's IP on that call. We checked it by hand on testnet: an outside server saw a different IP, and a login whose root check went through the mixnet was accepted. It is off by default, took 8 to 33 s to connect in our runs and adds seconds to the login. The registry and the demo sites are always called directly. In the local demo, Loja Caju's server runs on the same machine and makes its own direct RPC calls, so the RPC still sees that machine's IP; the benefit applies when the site runs on its own server. Véu, our own closed-source SDK built on Nym, also works in the same place and is not needed to run the project.
 
 ## 4. How it works
 1. **Create a vault.** The vault generates an identity and stores the secret locally, encrypted with scrypt + AES-GCM.
@@ -35,6 +35,7 @@ Cofrão combines a local encrypted vault with "log in with a proof":
 - **Caatinga:** the Groth16 verifier was generated with the Caatinga toolkit (`ctg zk`) in our earlier project, then adapted to be immutable. For Cofrão we deployed a new instance on testnet with `ctg deploy`. `@caatinga/zk` encodes the proofs for it.
 - **Stellar:** Soroban contracts in Rust with soroban-sdk (access list with recent roots; Groth16 verifier), `@stellar/stellar-sdk` 16 for root reads and transaction simulation, stellar-cli for the root updates.
 - **Vault:** runs in Node.js and in the browser; encrypted with scrypt + AES-256-GCM (@noble/hashes, @noble/ciphers).
+- **Nym (optional):** `@nymproject/mix-fetch` 3.1.1, the public SDK, loaded only when selected.
 - **Demo:** web interface (Vite 6), two local test sites (Node.js) and a command-line vault.
 - **Contract IDs (testnet):** Cofrão access list `CCW4RZ6ML4BUJRRYMWJ3UVKTQ72ACT3U6GEV46JO7BYR4LICLP6L465N`; verifier `CD6VCGT73NJKZAKJUEEZDVKK6J6PT4E53HAOBZOPGUMUTEBYQAP46FBQ`.
 - **Reused from our earlier project:** the circuit, its trusted setup, the verifier and access-list source code. **New in Cofrão:** the vault, login bound to each site, the registry with invites, the two demo sites, the web interface, our own testnet deployments and the tests.
@@ -52,7 +53,7 @@ Cofrão combines a local encrypted vault with "log in with a proof":
 **Next:**
 1. Member revocation on-chain; today the contract still accepts the last 6 roots.
 2. Larger member lists (new circuit and a ceremony with external contributors).
-3. Nym network privacy, measured and tested before any privacy claim.
+3. Mixnet transport for real sites and the registry, with an automated test. Today it covers only the vault's Stellar reads.
 4. Backup and account recovery, so that a lost device or a forgotten master password does not lock the owner out, and nobody but the owner can open the vault. Not built yet.
 5. Browser extension and autofill for regular (non-integrated) sites.
 6. Independent audit of the circuit, vault and contracts.

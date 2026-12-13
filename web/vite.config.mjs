@@ -68,7 +68,7 @@ export default defineConfig({
   root: AQUI,
   plugins: [veuOpcional(), soNode(), artefatosZk()],
   server: { fs: { allow: [RAIZ] } },
-  optimizeDeps: { exclude: ["@nymproject/mix-fetch-full-fat", "@veu/core"] },
+  optimizeDeps: { exclude: ["@nymproject/mix-fetch", "@nymproject/mix-tunnel", "@veu/core"] },
   build: { outDir: path.join(AQUI, "dist"), emptyOutDir: true, target: "esnext", chunkSizeWarningLimit: 30000 },
   esbuild: { target: "esnext" },
 });

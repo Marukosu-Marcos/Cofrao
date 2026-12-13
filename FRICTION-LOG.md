@@ -12,7 +12,7 @@ This is feedback for the Caatinga team. Items marked **verified** were checked i
 
 5. **Proving artifacts in the browser (verified).** The browser prover needs `main.wasm` and the 3 MB `circuit_final.zkey` served as static files: `web/vite.config.mjs` copies them and `lib/zk.mjs` uses `configurarZk({wasm, zkey})`. `@caatinga/zk/browser` encodes proofs, but has no browser prover or artifact loading. We also had to make the library isomorphic ourselves, and the main JS bundle is about 650 KB.
 
-6. **Size of the public Nym SDK (verified).** `@nymproject/mix-fetch-full-fat` adds a 23 MB chunk to the build (`web/dist/assets/mix-fetch-full-fat-*.js`). It is loaded lazily, but it remains in the bundle.
+6. **Size of the public Nym SDK (verified).** `@nymproject/mix-fetch-full-fat` added a 23 MB chunk to the build (`web/dist/assets/mix-fetch-full-fat-*.js`). It was loaded lazily, but it remained in the bundle. Update 12/12: with version 1.4.4 the mixnet connected but our Stellar RPC call timed out in the browser; `@nymproject/mix-fetch` 3.1.1 worked, so we switched to it (18 MB chunk, still loaded lazily).
 
 7. **Blocked postinstall script (reported).** npm's install-scripts policy blocked the `esbuild` postinstall (a Vite dependency) on first install, and it had to be allowed manually.
 
