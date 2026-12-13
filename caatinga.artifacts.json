@@ -19,10 +19,30 @@
             "timestamp": "2026-12-13T01:03:34.390Z",
             "checksum": "55db09d3743607ff5f81dc4453823624cc6e55966aad0263f22001365e920d23"
           }
+        },
+        "carne": {
+          "contractId": "CBYK5RFRVXTNYPYLDHIGXROLMM3IB2JBD574DSFOBNSHQRDZPXZV224B",
+          "wasmHash": "6bcd27725f2c2fe242e1faecf74556b788e24d781214a9aa1d72f9cd67758786",
+          "deployedAt": "2026-12-13T01:50:47.430Z",
+          "sourcePath": "./contracts/carne",
+          "wasmPath": "./contracts/carne/target/wasm32v1-none/release/carne.wasm",
+          "dependencies": [],
+          "resolvedDeployArgs": {
+            "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+          },
+          "metadata": {
+            "gitCommit": "49c84aa0fea286e6feba64a382a251e9b57e69b0",
+            "rustcVersion": "rustc 1.91.1 (ed61e7d7e 2025-11-07)",
+            "caatingaVersion": "3.14.1",
+            "network": "testnet",
+            "timestamp": "2026-12-13T01:50:47.425Z",
+            "checksum": "6bcd27725f2c2fe242e1faecf74556b788e24d781214a9aa1d72f9cd67758786"
+          }
         }
       },
       "dependencyGraph": {
-        "verifier": []
+        "verifier": [],
+        "carne": []
       }
     }
   },

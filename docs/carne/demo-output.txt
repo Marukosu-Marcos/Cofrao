@@ -1,0 +1,28 @@
+
+> cofre-zk@0.1.0 carne:demo
+> node scripts/carne-demo.mjs
+
+login accepted, pseudonym on this site: 151710630488…
+
+A. paid in 3 parts
+open order, 30 XLM
+  https://stellar.expert/explorer/testnet/tx/95e32a77f07e4a1b57b138190b1831171e06228bcb3d27aab049d12aaa6ff931
+part 1, 10 XLM
+  https://stellar.expert/explorer/testnet/tx/705187548bb48b070a44108227a03ba109d237495de3a24207458f1bdf245cb4
+overpayment, 25 XLM: refused The part is larger than what is still due.
+refund before the deadline: refused 
+part 2, 10 XLM
+  https://stellar.expert/explorer/testnet/tx/05a4eab01b9650b4c6e30892dfe613b2102ec6041ea9d23eec04e9bfd82ad092
+part 3, 10 XLM: settles and pays the merchant
+  https://stellar.expert/explorer/testnet/tx/46ac56054f782f1df9d5c253c669864767469182fd62d935c268d4c323f5e157
+
+B. partial payment, then refund
+open order, 30 XLM, short deadline
+  https://stellar.expert/explorer/testnet/tx/ba979018fb74e49e2fdc786af9f5ed1337e3ecc00ef6abbd77d5ae054b80f844
+part 1, 10 XLM
+  https://stellar.expert/explorer/testnet/tx/a4617df201aed218feb2bcf817880f124a13af80a171ec5b9ee23a155b165e60
+late part, 20 XLM: refused 
+refund, 10 XLM back to the buyer
+  https://stellar.expert/explorer/testnet/tx/d56915a382884c87396460f7a1e63fca84d88bb8128d40185ae607e753c7cf8f
+
+all as expected. contract: https://stellar.expert/explorer/testnet/contract/CBYK5RFRVXTNYPYLDHIGXROLMM3IB2JBD574DSFOBNSHQRDZPXZV224B
