@@ -5,14 +5,18 @@
 // Seguranca basica: limite por IP em /desafio, /entrar, /cadastro; corpo ate 64 KB; teto de desafios pendentes.
 // ANCORAR_STELLAR=1: apos cada cadastro/revogacao o registro chama set_root no access-list do Cofrao (stellar CLI,
 // chave no keystore do CLI). Sem a flag, a raiz nova fica so local e /arvore diz que ela nao esta ancorada.
+// Caminho do jurado: se existir .dados/testnet-local.json (npm run setup:testnet), o contrato access-list usado em TUDO
+// (is_known_root da Loja Caju, set_root, campo `ancoragem`/`stellar` de /arvore) e o do jurado, e o set_root e assinado em JS.
 // REGISTRO_TOKEN_ADMIN (env, opcional): habilita POST /revogar com "authorization: Bearer <token>". Sem ele, /revogar nao existe.
 import http from "node:http";
 import { timingSafeEqual, createHash } from "node:crypto";
 import { Registro } from "../lib/registro.mjs";
 import { criarLimitador } from "../lib/limite.mjs";
 import { TESTNET } from "../lib/stellar.mjs";
+import DEPLOY from "../deploy/testnet.json" with { type: "json" };
 import { criarSite } from "../lib/site.mjs";
 import { TEST_MEMBERS, commitment } from "../lib/tree.mjs";
+import { lerTestnetLocal } from "../lib/testnet-local.mjs";
 
 const HOST = "127.0.0.1";
 // pagina do cofre (versao web); outras origens locais via CORS_ORIGENS="http://localhost:5173,..."
@@ -81,11 +85,11 @@ function adminAutorizado(req, tokenAdmin) {
   return !!m && timingSafeEqual(hashTok(m[1]), hashTok(tokenAdmin));
 }
 
-function servirRegistro(registro, porta, { ancorar, tokenAdmin }) {
+function servirRegistro(registro, porta, { ancorar, tokenAdmin, stellar }) {
   const limitador = criarLimitador({ max: LIMITE_CADASTRO_POR_MINUTO });
   const publicarRaiz = async (raiz) => {
     if (!ancorar) return { ok: false, nota: "ancoragem desligada (ANCORAR_STELLAR != 1): raiz so local" };
-    const a = await ancorar(raiz);
+    const a = { contrato: stellar.accessList, ...(await ancorar(raiz)) };
     registro.ancoragens.set(raiz.toString(), a);
     return a;
   };
@@ -93,7 +97,7 @@ function servirRegistro(registro, porta, { ancorar, tokenAdmin }) {
     try {
       if (req.method === "OPTIONS") return responder(res, 204, "", req);
       if (req.method === "POST" && limitar(limitador, req, res)) return;
-      if (req.method === "GET" && req.url === "/arvore") return responder(res, 200, registro.publico(), req);
+      if (req.method === "GET" && req.url === "/arvore") return responder(res, 200, { ...registro.publico(), stellar }, req);
       if (req.method === "POST" && req.url === "/cadastro") {
         const r = registro.cadastrar(await lerJson(req));
         const ancoragem = await publicarRaiz(r.raiz);
@@ -115,20 +119,25 @@ export async function subirTudo({
   convites = ["CONVITE-DEMO-1", "CONVITE-DEMO-2", "CONVITE-DEMO-3"],
   ancorarStellar = process.env.ANCORAR_STELLAR === "1",
   tokenAdmin = process.env.REGISTRO_TOKEN_ADMIN || null,
+  testnetLocal = lerTestnetLocal(), // { conta, contrato, transacoes } do jurado, ou null (contrato de deploy/testnet.json)
 } = {}) {
+  const accessList = testnetLocal?.contrato ?? TESTNET.accessList;
+  const stellar = { rede: "testnet", accessList, origem: testnetLocal ? "local" : "deploy", admin: testnetLocal?.conta ?? TESTNET.fonteSimulacao };
   const registro = new Registro({ convites, folhasIniciais: TEST_MEMBERS.map(commitment) });
   // a raiz inicial (16 membros de TESTE) foi ancorada no deploy (deploy/testnet.json)
-  registro.ancoragens.set(registro.raiz().toString(), { ok: true, tx: "61bd2af01075b9da81d0fc1ad6e4de59690b3ea315d6e8cd7d81fd40cb0118c1", contrato: TESTNET.accessList });
-  const ancorar = ancorarStellar ? (await import("../lib/ancora-stellar.mjs")).ancorarRaiz : null;
-  const caju = criarSite({ nome: "Loja Caju", origem: `http://${HOST}:${portas[1]}`, politicaRaiz: "stellar", verificarStellar: true });
+  registro.ancoragens.set(registro.raiz().toString(), { ok: true, tx: testnetLocal?.transacoes?.setRootInicial ?? DEPLOY.transacoes.setRootInicial16MembrosTeste.tx, contrato: accessList });
+  const { ancorarRaiz } = ancorarStellar ? await import("../lib/ancora-stellar.mjs") : {};
+  const ancorar = ancorarStellar ? (raiz) => ancorarRaiz(raiz, testnetLocal ? {} : undefined) : null;
+  const caju = criarSite({ nome: "Loja Caju", origem: `http://${HOST}:${portas[1]}`, politicaRaiz: "stellar", verificarStellar: true, stellarOpts: { contrato: accessList } });
   const mandacaru = criarSite({ nome: "Clube Mandacaru", origem: `http://${HOST}:${portas[2]}`, politicaRaiz: "registro", registroConhece: (r) => registro.conhece(r) });
-  const servidores = [servirRegistro(registro, portas[0], { ancorar, tokenAdmin }), servirSite(caju, portas[1]), servirSite(mandacaru, portas[2])];
+  const servidores = [servirRegistro(registro, portas[0], { ancorar, tokenAdmin, stellar }), servirSite(caju, portas[1]), servirSite(mandacaru, portas[2])];
   const urls = { registro: `http://${HOST}:${portas[0]}`, caju: caju.origem, mandacaru: mandacaru.origem };
-  return { registro, caju, mandacaru, urls, fechar: () => Promise.all(servidores.map((s) => new Promise((r) => s.close(r)))) };
+  return { registro, caju, mandacaru, urls, stellar, fechar: () => Promise.all(servidores.map((s) => new Promise((r) => s.close(r)))) };
 }
 
 if (process.argv[1]?.replace(/\\/g, "/").endsWith("sites/server.mjs")) {
-  const { urls } = await subirTudo();
-  console.log(`ancoragem Stellar: ${process.env.ANCORAR_STELLAR === "1" ? "LIGADA (set_root em " + TESTNET.accessList + ")" : "desligada (raizes novas so locais)"}`);
+  const { urls, stellar } = await subirTudo();
+  console.log(`ancoragem Stellar: ${process.env.ANCORAR_STELLAR === "1" ? "LIGADA (set_root em " + stellar.accessList + (stellar.origem === "local" ? ", conta local de .dados, assinatura em JS" : ", stellar CLI") + ")" : "desligada (raizes novas so locais)"}`);
+  console.log(`access-list: ${stellar.accessList} (${stellar.origem === "local" ? ".dados/testnet-local.json" : "deploy/testnet.json"})`);
   console.log(`registro  ${urls.registro}/arvore\nLoja Caju ${urls.caju}  (Stellar)\nMandacaru ${urls.mandacaru}  (registro local)\nCtrl+C para parar.`);
 }

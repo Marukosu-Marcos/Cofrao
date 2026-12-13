@@ -1,0 +1,13 @@
+ℹ Network: testnet (flag)
+Warning: Stellar CLI 30.0.1 is newer than the last-tested 28.0.0; proceeding without compatibility guarantees.
+  Pin Stellar CLI to the last-tested version, or update Caatinga after re-running the parser fixtures.
+✔ Deploy complete
+
+ℹ [deployed] verifier
+ℹ   Contract ID: CD6VCGT73NJKZAKJUEEZDVKK6J6PT4E53HAOBZOPGUMUTEBYQAP46FBQ
+ℹ Artifacts updated: caatinga.artifacts.json
+
+ℹ Bindings generation skipped (--no-generate).
+ℹ Next:
+ℹ   npx ctg generate verifier --network testnet
+ℹ   npm run dev

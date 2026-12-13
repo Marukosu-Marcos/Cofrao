@@ -4,6 +4,34 @@
 
 > Hackathon prototype with fictional data. Not audited. Do not use real passwords, identities or mainnet accounts.
 
+## Proof on-chain (Stellar testnet)
+
+Real transactions, not simulations. They call `access()` on the Cofrão access-list contract, which checks the root and the nullifier and asks the Groth16 verifier (deployed with `ctg deploy`) to check the proof. Run them yourself with `npm run prova:onchain` (no key needed: the script creates a throwaway account funded by friendbot).
+
+| Case | Result on-chain | Transaction |
+|---|---|---|
+| Valid proof | SUCCESS | [`4009dc78…20d312`](https://stellar.expert/explorer/testnet/tx/4009dc782adfb79356407cf3da44d32c8456a3837118b127368900b78520d312) |
+| Same proof, challenge (signal) swapped | FAILED, contract error 5 `InvalidProof` | [`85168a24…65acbb`](https://stellar.expert/explorer/testnet/tx/85168a24856e45e50670626be61cda4ff556d9c5c379ffefb9b072defd65acbb) |
+| Tampered proof (point A replaced) | FAILED, contract error 5 `InvalidProof` | [`b254c8d7…1ea15e`](https://stellar.expert/explorer/testnet/tx/b254c8d74ade42461b628c37a8884aa141fef4afafef2410f5c800c6921ea15e) |
+| Accepted proof sent again (replay) | FAILED, contract error 4 `NullifierUsed` | [`8191c5d1…a3f45e`](https://stellar.expert/explorer/testnet/tx/8191c5d119d1609415a925028354b159db460ad35bc4e93433f9c768d3a3f45e) |
+
+## Bounty requirements: where to find each one
+
+| Requirement (ZK & Privacy track) | Where |
+|---|---|
+| Caatinga ZK flow (`ctg zk init`, `ctg zk build`) or a justified alternative | Done in our earlier project; Cofrão reuses the artifacts byte for byte. See [How Caatinga is used](#how-caatinga-is-used) |
+| Original circuit | `zk/circuits/main.circom` (Merkle membership + nullifier + signal). Reused from our earlier project, declared in [Reused vs new](#reused-vs-new) |
+| Verifier deployed on testnet with Caatinga | `ctg deploy verifier`: [`CD6VCGT73NJKZAKJUEEZDVKK6J6PT4E53HAOBZOPGUMUTEBYQAP46FBQ`](https://stellar.expert/explorer/testnet/contract/CD6VCGT73NJKZAKJUEEZDVKK6J6PT4E53HAOBZOPGUMUTEBYQAP46FBQ); `caatinga.config.ts`, `caatinga.artifacts.json` (written by the tool), log in `docs/ctg/deploy-verifier.txt` |
+| Valid proof accepted and invalid proof rejected on-chain | Table above; `npm run prova:onchain`; hashes in `deploy/testnet.json` |
+| Threat model | [`docs/THREAT-MODEL.md`](docs/THREAT-MODEL.md) |
+| Circuit, verifier contract and proof scripts in the repo | `zk/circuits/`, `zk/contracts/verifier/`, `contracts/access-list/`, `lib/zk.mjs`, `scripts/prova-onchain.mjs` |
+| Repeatable deploy instructions | [Reproduce](#reproduce) |
+| Automated test showing an invalid proof rejected | Offline: `npm test` (`tests/login.test.mjs`, tampered public signals). On testnet: `npm run test:stellar` (simulation) and `npm run prova:onchain` (real transactions; exits non-zero unless the three rejections fail on-chain with the expected error) |
+| Demo video (max 3 min) | Link in the submission form |
+| Caatinga friction log | [`FRICTION-LOG.md`](FRICTION-LOG.md) |
+| `ctg doctor`, first and last run | `docs/ctg/doctor-antes-sem-config.txt` (first run in this repo), `docs/ctg/doctor-antes.txt`, `docs/ctg/doctor-depois.txt` (last, "Status: ready"). The outputs from the earlier project were not kept |
+| Open-source license | Apache-2.0 ([LICENSE](LICENSE)), third-party notices in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) |
+
 ## Problem
 
 Passwords leak, get reused and get phished. "Sign in with X" fixes reuse but hands one company a log of every site you visit and links your accounts together.
@@ -48,7 +76,7 @@ Local demo: registry on `127.0.0.1:4100`, "Loja Caju" on `:4101` (root must be a
 
 ## How to run
 
-Prerequisites: Node.js 22+ (developed on Node 24, Windows), npm, internet access for the Stellar steps. No Stellar account or key is needed (reads and simulations only).
+Prerequisites: Node.js 22+ (developed on Node 24, Windows), npm, internet access for the Stellar steps. You do not need a Stellar account or key: logins are reads and simulations, and the two optional steps that send transactions (`npm run prova:onchain`, `npm run setup:testnet`) create throwaway testnet accounts funded by friendbot.
 
 ```sh
 npm ci
@@ -63,12 +91,15 @@ npm run test:e2e                  # end-to-end over real HTTP, servers started i
 E2E_STELLAR=1 npm run test:e2e    # same, plus Loja Caju steps against Stellar testnet (PowerShell: $env:E2E_STELLAR='1')
 npm run test:stellar              # real Stellar testnet simulations (is_known_root, verify_proof_embedded)
 npm run test:transporte           # transport adapters (direct / nym / véu)
+npm run prova:onchain             # REAL testnet transactions: 1 proof accepted, 3 rejected (prints the links)
 ```
 
 ### Interactive demo (web UI + 2 sites)
 
 ```sh
-npm run sites      # terminal 1: registry http://127.0.0.1:4100, Loja Caju http://127.0.0.1:4101, Clube Mandacaru http://127.0.0.1:4102
+npm run setup:testnet   # once, optional but recommended: your own throwaway testnet account + your own access-list contract
+ANCORAR_STELLAR=1 npm run sites   # terminal 1 (PowerShell: $env:ANCORAR_STELLAR='1'; npm run sites). Without setup:testnet use plain: npm run sites
+#                     registry http://127.0.0.1:4100, Loja Caju http://127.0.0.1:4101, Clube Mandacaru http://127.0.0.1:4102
 npm run web        # terminal 2: web vault http://127.0.0.1:4199
 ```
 
@@ -80,8 +111,11 @@ Click by click:
 3. In "2 · Join a list", keep `CONVITE-DEMO-1` and click **Join**. Only the commitment is sent.
 4. In "3 · Sign in with proof", click **Sign in with proof** under **Clube Mandacaru**: accepted, a new pseudonym appears. Click again: same pseudonym.
 5. Click **Replay last proof**: the site refuses (single-use challenge).
-6. Loja Caju accepts only roots anchored on Stellar, so a brand-new member is refused there (anchoring a new root is a real `set_root` transaction signed by the admin key in the local stellar CLI keystore, enabled with `ANCORAR_STELLAR=1`; judges do not have that key. We ran it: tx hashes in `deploy/testnet.json`). To see Caju accept: **Delete local vault**, recreate with "Demo member #3" (public TEST secret), sign in to Loja Caju, then to Mandacaru: the two pseudonyms differ.
+6. Loja Caju accepts only roots anchored on Stellar. If you ran `npm run setup:testnet` and started the sites with `ANCORAR_STELLAR=1`, your registration in step 3 sent a real `set_root` transaction signed by your own throwaway account (the tx hash is shown), so click **Sign in with proof** under **Loja Caju**: accepted, with a pseudonym different from the Mandacaru one. Without that setup, a brand-new member is **refused** by Loja Caju (our admin key is not in the repo); to see Caju accept in that case, **Delete local vault**, recreate with "Demo member #3" (public TEST secret) and sign in to both sites.
 7. Open `http://127.0.0.1:4101` and `:4102` to see each site's log of attempts.
+8. To see a proof rejected by the contract itself, run `npm run prova:onchain` and open the printed links.
+
+`npm run setup:testnet` is plain JavaScript (`@stellar/stellar-sdk`; no stellar CLI, no Rust). It generates a keypair in `.dados/testnet-admin.json` (git-ignored, never printed, stored unencrypted: testnet only), funds it with friendbot, creates a new instance of the access-list contract from the wasm already installed on testnet (admin = your account, verifier = the one deployed with `ctg deploy`), sends the initial `set_root` (16 public TEST members) and prints the stellar.expert links. Run it again and it changes nothing; delete the two files in `.dados/` to start over. While `.dados/testnet-local.json` exists, the registry and Loja Caju use your contract (`COFRAO_TESTNET_LOCAL=0` ignores it).
 
 The web flow was checked by hand only; there is no automated browser test.
 
@@ -93,13 +127,18 @@ From `deploy/testnet.json`:
 
 | Item | ID / hash |
 |---|---|
-| Cofrão access-list contract | [`CC6T6KZBVIQMEX6H3FUQQS3OTZNRCHQIHYSXPJ7COTWOY2PXAGJXAHC5`](https://stellar.expert/explorer/testnet/contract/CC6T6KZBVIQMEX6H3FUQQS3OTZNRCHQIHYSXPJ7COTWOY2PXAGJXAHC5) |
-| Deploy tx | [`b946f79a…6f0573`](https://stellar.expert/explorer/testnet/tx/b946f79aacb963fa82381b8ff297ab9e53a1b3691b781c944a62ddf34f6f0573) |
-| `set_root` tx (initial root, 16 TEST members) | [`61bd2af0…0118c1`](https://stellar.expert/explorer/testnet/tx/61bd2af01075b9da81d0fc1ad6e4de59690b3ea315d6e8cd7d81fd40cb0118c1) |
-| Groth16 verifier (generated with the Caatinga toolkit in our earlier project, immutable) | [`CCGET62Y5JRYK3HW4TLKKOVNVE7SKVUDV4FKS2YXTBGL4ZXVV3BYHGW5`](https://stellar.expert/explorer/testnet/contract/CCGET62Y5JRYK3HW4TLKKOVNVE7SKVUDV4FKS2YXTBGL4ZXVV3BYHGW5) |
+| Groth16 verifier, deployed with `ctg deploy verifier` (immutable: no admin, no upgrade) | [`CD6VCGT73NJKZAKJUEEZDVKK6J6PT4E53HAOBZOPGUMUTEBYQAP46FBQ`](https://stellar.expert/explorer/testnet/contract/CD6VCGT73NJKZAKJUEEZDVKK6J6PT4E53HAOBZOPGUMUTEBYQAP46FBQ) |
+| Cofrão access-list contract (calls that verifier) | [`CCW4RZ6ML4BUJRRYMWJ3UVKTQ72ACT3U6GEV46JO7BYR4LICLP6L465N`](https://stellar.expert/explorer/testnet/contract/CCW4RZ6ML4BUJRRYMWJ3UVKTQ72ACT3U6GEV46JO7BYR4LICLP6L465N) |
+| Access-list deploy tx | [`ae248ef2…b9736f`](https://stellar.expert/explorer/testnet/tx/ae248ef22f28ac7735cc5fca9a802a887c5753734bc47ac95c0afb3a47b9736f) |
+| `set_root` tx (initial root, 16 TEST members) | [`df5ea115…a13089`](https://stellar.expert/explorer/testnet/tx/df5ea11545d2df6787d7d4425454796fd72ed92d8a4d3b58f6f73e17f6a13089) |
+| Proof accepted / rejected (`access`) | see [Proof on-chain](#proof-on-chain-stellar-testnet) |
 | Admin (public key only) | `GC3K7SXUUUN35ACI2IW7PSBWU46SWEBD426QMPWNG66R77GV4SYMX5MM` |
 
-What the sites do at login is **read-only**: `simulateTransaction` of `is_known_root` and `verify_proof_embedded` on the public RPC. No login creates a transaction. Only the admin's `set_root` is a real transaction.
+What the sites do at login is **read-only**: `simulateTransaction` of `is_known_root` and `verify_proof_embedded` on the public RPC. No login creates a transaction. Real transactions are: the admin's `set_root` (each registration when `ANCORAR_STELLAR=1`) and the `access` calls of `npm run prova:onchain`.
+
+The first deployment (used for the first demo recording: access-list `CC6T6KZB…`, verifier `CCGET62Y…` published with `stellar contract deploy`) is kept under `implantacaoAnterior` in `deploy/testnet.json`; the code no longer uses it.
+
+Testnet contracts expire if nobody extends their TTL, and the ring keeps only the 6 latest roots: after 5 registrations anchored in our contract, the root of the 16 TEST members drops out. Use `npm run setup:testnet` for your own instance.
 
 ## Status
 
@@ -111,7 +150,10 @@ What the sites do at login is **read-only**: `simulateTransaction` of `is_known_
 | Replay refused, phishing origin refused, expired challenge refused | done & tested (e2e) |
 | Unregistered identity cannot prove | done & tested (e2e) |
 | Root anchored in Cofrão access-list on testnet | done (deploy + `set_root` tx above) |
-| On-chain proof verification at login | **simulated** (`simulateTransaction`, no tx) |
+| Verifier deployed with `ctg deploy` | done (`caatinga.artifacts.json`) |
+| Proof accepted and rejected by the contract, as real transactions | done & checked by `npm run prova:onchain` (links above) |
+| Judge path: own testnet account and contract, new member accepted by Loja Caju | done & tested on testnet with the Node client (`TESTNET_LOCAL=1 node --test --test-force-exit tests-rede/testnet-local.test.mjs`) |
+| On-chain proof verification at login | **simulated** (`simulateTransaction`, no tx). The real transactions are a separate script, not the site login |
 | Revocation (registry policy, admin bearer token) | done & tested (e2e, Mandacaru); no on-chain revocation flow |
 | Basic per-IP rate limit, cap on pending challenges | present (CORE), not load-tested |
 | Web vault (Vite) | present; manual click-through only |
@@ -134,6 +176,8 @@ Full list with file:line and fixes: [`docs/SECURITY-REVIEW.md`](docs/SECURITY-RE
 - **Small anonymity set** (tree depth 5 = max 32 members). Pseudonyms are unlinkable across sites cryptographically, but IP/timing can link them unless the transport hides it.
 - The proof is not bound to a client key: whoever submits a captured body first gets the login (mitigated only by single-use challenges and localhost).
 - Sites trust one public Stellar RPC for `is_known_root`.
+- The vault reads the access-list contract ID that the site announces in its challenge; a real deployment should pin the contract per site.
+- `npm run setup:testnet` stores a throwaway testnet key unencrypted in `.dados/`.
 - The CLI prompts for the master password without echo; `--senha-env` reads `COFRE_SENHA`, for demos only. Rate limiting is basic and untested under load.
 - Ceremony: several contributions, one operator; all contributors were run on one machine (see `ceremony/README.md`). Artifact hashes (`zk/circuit_final.zkey` `f195c2ab…44f4`, `zk/verification_key.json` `e3e62460…2477`) match the transcript; full re-verification needs the `.ptau` and `r1cs` from our earlier project.
 - No audit of circuit, contracts, vault or dependencies.
@@ -144,27 +188,29 @@ Full list with file:line and fixes: [`docs/SECURITY-REVIEW.md`](docs/SECURITY-RE
 
 | Piece | Came from the Caatinga toolkit? |
 |---|---|
-| Circuit scaffold and build (`zk/main.wasm`, zkey, verification key) | Yes, in our earlier project: `ctg zk init`, `ctg zk build --embed-vk`, then `ctg zk import-ceremony` / `ctg zk verify-ceremony`. Cofrão reuses those artifacts byte for byte (hashes in `ceremony/`). Cofrão itself did not run `ctg`, and this repo has no ctg config |
-| Groth16 verifier `CCGET62Y…` | Generated with `ctg`, then adapted by us to be immutable and published with `stellar contract deploy`, **not** with `ctg deploy` |
+| Circuit scaffold and build (`zk/main.wasm`, zkey, verification key) | Yes, in our earlier project: `ctg zk init`, `ctg zk build --embed-vk`, then `ctg zk import-ceremony` / `ctg zk verify-ceremony`. Cofrão reuses those artifacts byte for byte (hashes in `ceremony/`); `ctg zk build` was not re-run here |
+| Groth16 verifier `CD6VCGT7…` | Yes. Source generated by the toolkit's zk-verifier scaffold in our earlier project and adapted by us to be immutable (no constructor, no admin, no upgrade). In this repo: `caatinga.config.ts`, `ctg build verifier`, then `ctg deploy verifier --network testnet`, which wrote `caatinga.artifacts.json` |
+| `ctg doctor` | Outputs in `docs/ctg/` |
 | Proof encoding for the verifier | `@caatinga/zk` 3.14.1 (third-party dependency) |
-| Cofrão access-list contract `CC6T6KZB…` | No: plain Soroban Rust, built with `cargo` and deployed with `stellar contract deploy` |
+| Cofrão access-list contract `CCW4RZ6M…` | No: plain Soroban Rust, built with `cargo` and deployed with `stellar contract deploy` |
 | Vault, per-site scope, challenge binding, registry, sites, web UI | No: written for Cofrão |
 
 ## Reproduce
 
 1. `npm ci`
 2. `npm test` (15 tests, offline), `npm run test:e2e` (offline; add `E2E_STELLAR=1` for the testnet steps), `npm run test:stellar` (testnet reads).
-3. `npm run demo` runs the whole flow in one command; `npm run sites` + `npm run web` for the web vault.
+3. `npm run demo` runs the whole flow in one command; `npm run sites` + `npm run web` for the web vault; `npm run prova:onchain` sends the accepted and rejected proofs; `npm run setup:testnet` gives you your own contract.
 4. Contract: `cargo build --release --target wasm32v1-none -p access-list`; the wasm SHA-256 should match `deploy/testnet.json`. Tests: `cargo test -p access-list --lib`.
-5. Artifacts: compare the SHA-256 of `zk/circuit_final.zkey` and `zk/verification_key.json` with `ceremony/`.
+5. Verifier with Caatinga (needs Rust with the `wasm32v1-none` target, the stellar CLI and a funded testnet identity, e.g. `stellar keys generate me --network testnet --fund`): `npx ctg doctor --network testnet --source me`, `npx ctg build verifier`, `npx ctg deploy verifier --network testnet --source me --force`. The tool rewrites `caatinga.artifacts.json` with your contract ID. To use it, deploy an access-list instance that points to it and put both IDs in `deploy/testnet.json`.
+6. Artifacts: compare the SHA-256 of `zk/circuit_final.zkey` and `zk/verification_key.json` with `ceremony/`.
 
-Not reproducible from this repo alone: recompiling the circuit and re-running the ceremony check (needs the `.ptau` and `r1cs` of the earlier project), and anchoring new roots (needs the admin key).
+Not reproducible from this repo alone: recompiling the circuit and re-running the ceremony check (needs the `.ptau` and `r1cs` of the earlier project), and anchoring new roots in **our** contract (needs our admin key; `npm run setup:testnet` gives you your own).
 
 ## Reused vs new
 
-Reused from our earlier testnet project, a private access list built with the Caatinga toolkit (declared): the Circom circuit (Merkle membership depth 5 + nullifier + signal, Poseidon over BLS12-381); the proving artifacts `zk/main.wasm`, `zk/circuit_final.zkey` and `zk/verification_key.json`, which were produced in that project with the Caatinga CLI (`ctg zk build`, then `ctg zk import-ceremony` of the ceremony, which had several contributions and one operator; the zkey SHA-256 is the same as in that project's `zk/.artifacts/zk/main/`); the Groth16 verifier already published on testnet by that project (`CCGET62Y…`, deployed there with `stellar contract deploy`, not `ctg deploy`); the access-list contract source. Third-party dependency (not ours): the npm package `@caatinga/zk` 3.14.1, used only to encode proofs for the verifier. Cofrão did not run `ctg zk init` or `ctg zk build` itself, and this repo has no Caatinga config.
+Reused from our earlier testnet project, a private access list built with the Caatinga toolkit (declared): the Circom circuit (Merkle membership depth 5 + nullifier + signal, Poseidon over BLS12-381); the proving artifacts `zk/main.wasm`, `zk/circuit_final.zkey` and `zk/verification_key.json`, which were produced in that project with the Caatinga CLI (`ctg zk build`, then `ctg zk import-ceremony` of the ceremony, which had several contributions and one operator; the zkey SHA-256 is the same as in that project's `zk/.artifacts/zk/main/`); the Groth16 verifier source (redeployed for Cofrão with `ctg deploy`, new contract ID above); the access-list contract source. Third-party dependency (not ours): the npm package `@caatinga/zk` 3.14.1, used only to encode proofs for the verifier. Cofrão did not run `ctg zk init` or `ctg zk build` itself; in this repo `ctg` was used for `doctor`, `build verifier` and `deploy verifier`.
 
-New in Cofrão: the vault, per-origin scope and challenge binding, the registry with invites, the two demo sites and their root policies, the Cofrão access-list deployment, the transport adapters, the web vault, and the tests.
+New in Cofrão: the `ctg deploy` of the verifier and the on-chain accept/reject script, the judge path with a throwaway testnet account, the vault, per-origin scope and challenge binding, the registry with invites, the two demo sites and their root policies, the Cofrão access-list deployment, the transport adapters, the web vault, and the tests.
 
 ## Roadmap
 

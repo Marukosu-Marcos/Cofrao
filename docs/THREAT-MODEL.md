@@ -6,7 +6,7 @@ Cofrão is a hackathon prototype with fictional data. It has had no audit. This 
 - Local vault (Node file or browser localStorage), encrypted with scrypt (N=2^16) + AES-256-GCM.
 - Registry with single-use invites on `127.0.0.1:4100`. It keeps commitments only, and the admin can revoke with a bearer token.
 - Two demo sites on localhost:
-  - **Loja Caju** accepts only roots anchored in the Cofrão access-list on Stellar testnet (`CC6T6KZB…`). It also *simulates* our earlier project's verifier, generated with the Caatinga toolkit (`CCGET62Y…`).
+  - **Loja Caju** accepts only roots anchored in the Cofrão access-list on Stellar testnet (`CCW4RZ6M…`, or the judge's own instance after `npm run setup:testnet`). It also *simulates* the Groth16 verifier (`CD6VCGT7…`, source from our earlier project, generated with the Caatinga toolkit and deployed with `ctg deploy`).
   - **Clube Mandacaru** accepts the registry's roots and verifies proofs locally.
 - No login creates a Stellar transaction. The only real transactions were the admin's deploy and `set_root` (`deploy/testnet.json`).
 - All network traffic is direct. Véu/Nym is an adapter interface only, not integrated.

@@ -1,0 +1,30 @@
+{
+  "project": "cofrao",
+  "networks": {
+    "testnet": {
+      "contracts": {
+        "verifier": {
+          "contractId": "CD6VCGT73NJKZAKJUEEZDVKK6J6PT4E53HAOBZOPGUMUTEBYQAP46FBQ",
+          "wasmHash": "55db09d3743607ff5f81dc4453823624cc6e55966aad0263f22001365e920d23",
+          "deployedAt": "2026-12-13T01:03:34.393Z",
+          "sourcePath": "./zk/contracts/verifier",
+          "wasmPath": "./zk/contracts/verifier/target/wasm32v1-none/release/verifier.wasm",
+          "dependencies": [],
+          "resolvedDeployArgs": {},
+          "metadata": {
+            "gitCommit": "480c10c0c3a6e9bcb2811b0c1475b84f77d6e609",
+            "rustcVersion": "rustc 1.91.1 (ed61e7d7e 2025-11-07)",
+            "caatingaVersion": "3.14.1",
+            "network": "testnet",
+            "timestamp": "2026-12-13T01:03:34.390Z",
+            "checksum": "55db09d3743607ff5f81dc4453823624cc6e55966aad0263f22001365e920d23"
+          }
+        }
+      },
+      "dependencyGraph": {
+        "verifier": []
+      }
+    }
+  },
+  "version": 2
+}

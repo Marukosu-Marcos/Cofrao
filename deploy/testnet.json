@@ -5,30 +5,78 @@
   "rpc": "https://soroban-testnet.stellar.org",
   "adminPublico": "GC3K7SXUUUN35ACI2IW7PSBWU46SWEBD426QMPWNG66R77GV4SYMX5MM",
   "contratos": {
-    "verifier": "CCGET62Y5JRYK3HW4TLKKOVNVE7SKVUDV4FKS2YXTBGL4ZXVV3BYHGW5",
-    "accessList": "CC6T6KZBVIQMEX6H3FUQQS3OTZNRCHQIHYSXPJ7COTWOY2PXAGJXAHC5"
+    "verifier": "CD6VCGT73NJKZAKJUEEZDVKK6J6PT4E53HAOBZOPGUMUTEBYQAP46FBQ",
+    "accessList": "CCW4RZ6ML4BUJRRYMWJ3UVKTQ72ACT3U6GEV46JO7BYR4LICLP6L465N"
   },
   "wasm": {
     "accessList": "513c3f28abd70894fba039d311ac1fe2a8563d92702eeaf04a838e8aef11433d",
-    "nota": "sha256 de target/wasm32v1-none/release/access_list.wasm (cargo build --release --target wasm32v1-none -p access-list); o CLI informou que este wasm ja estava instalado na rede (mesmo hash)."
+    "nota": "sha256 de target/wasm32v1-none/release/access_list.wasm (cargo build --release --target wasm32v1-none -p access-list); o CLI informou que este wasm ja estava instalado na rede (mesmo hash).",
+    "verifier": "55db09d3743607ff5f81dc4453823624cc6e55966aad0263f22001365e920d23",
+    "notaVerifier": "sha256 do wasm gerado por `ctg build verifier`; publicado com `ctg deploy verifier --network testnet` (ver caatinga.artifacts.json)."
   },
   "transacoes": {
-    "deployAccessList": "b946f79aacb963fa82381b8ff297ab9e53a1b3691b781c944a62ddf34f6f0573",
+    "deployVerifierComCtg": "ver caatinga.artifacts.json (ctg deploy nao imprime o hash da transacao)",
+    "deployAccessList": "ae248ef22f28ac7735cc5fca9a802a887c5753734bc47ac95c0afb3a47b9736f",
     "setRootInicial16MembrosTeste": {
       "raiz": "1a56df02275bcbb72814f0d4595bc372b5bb0e15981d83759fbeef8cad83128d",
-      "tx": "61bd2af01075b9da81d0fc1ad6e4de59690b3ea315d6e8cd7d81fd40cb0118c1"
+      "tx": "df5ea11545d2df6787d7d4425454796fd72ed92d8a4d3b58f6f73e17f6a13089"
     }
   },
-  "fimAFim": {
+  "provasOnChain": {
     "em": "2026-12-12",
-    "passos": "identidade nova -> cadastro com ANCORAR_STELLAR=1 -> set_root -> login na Loja Caju aceito (is_known_root no contrato do Cofrao + verify_proof_embedded simulado)",
-    "setRootCadastro": {
-      "raizHex": "1aeb4e1d9142ed727f305389121a1f7ada3b01c96238cd338b7277f38159c538",
-      "tx": "f7613032a4f8c4a35a176a582b943c9569691a868d4b7b0070975d8cdf26f94d"
+    "comando": "npm run prova:onchain",
+    "nota": "Transacoes reais de access() no access-list acima, que chama o verificador publicado com ctg deploy. Pagador: conta descartavel do friendbot.",
+    "transacoes": [
+      {
+        "caso": "1 prova valida",
+        "resultado": "SUCCESS",
+        "tx": "4009dc782adfb79356407cf3da44d32c8456a3837118b127368900b78520d312",
+        "ledger": 6220040
+      },
+      {
+        "caso": "2 signal trocado",
+        "resultado": "FAILED (contract error #5)",
+        "tx": "85168a24856e45e50670626be61cda4ff556d9c5c379ffefb9b072defd65acbb",
+        "ledger": 6220041
+      },
+      {
+        "caso": "3 prova adulterada",
+        "resultado": "FAILED (contract error #5)",
+        "tx": "b254c8d74ade42461b628c37a8884aa141fef4afafef2410f5c800c6921ea15e",
+        "ledger": 6220042
+      },
+      {
+        "caso": "4 repeticao (replay)",
+        "resultado": "FAILED (contract error #4)",
+        "tx": "8191c5d119d1609415a925028354b159db460ad35bc4e93433f9c768d3a3f45e",
+        "ledger": 6220043
+      }
+    ]
+  },
+  "implantacaoAnterior": {
+    "nota": "Primeira implantacao (video e demo da versao 1). O verificador antigo foi publicado com `stellar contract deploy`; segue na rede, mas o codigo nao o usa mais.",
+    "contratos": {
+      "verifier": "CCGET62Y5JRYK3HW4TLKKOVNVE7SKVUDV4FKS2YXTBGL4ZXVV3BYHGW5",
+      "accessList": "CC6T6KZBVIQMEX6H3FUQQS3OTZNRCHQIHYSXPJ7COTWOY2PXAGJXAHC5"
     },
-    "login": {
-      "ok": true,
-      "ledger": 6219786
+    "transacoes": {
+      "deployAccessList": "b946f79aacb963fa82381b8ff297ab9e53a1b3691b781c944a62ddf34f6f0573",
+      "setRootInicial16MembrosTeste": {
+        "raiz": "1a56df02275bcbb72814f0d4595bc372b5bb0e15981d83759fbeef8cad83128d",
+        "tx": "61bd2af01075b9da81d0fc1ad6e4de59690b3ea315d6e8cd7d81fd40cb0118c1"
+      }
+    },
+    "fimAFim": {
+      "em": "2026-12-12",
+      "passos": "identidade nova -> cadastro com ANCORAR_STELLAR=1 -> set_root -> login na Loja Caju aceito (is_known_root no contrato do Cofrao + verify_proof_embedded simulado)",
+      "setRootCadastro": {
+        "raizHex": "1aeb4e1d9142ed727f305389121a1f7ada3b01c96238cd338b7277f38159c538",
+        "tx": "f7613032a4f8c4a35a176a582b943c9569691a868d4b7b0070975d8cdf26f94d"
+      },
+      "login": {
+        "ok": true,
+        "ledger": 6219786
+      }
     }
   }
 }

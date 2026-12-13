@@ -213,7 +213,7 @@ async function entrar(chave, botao, alvo) {
     let raizVault = null;
     const nomeStellar = transporte.nome;
     const stellar = {
-      raizNaStellar: async (raiz) => (raizVault = await raizNaStellar(raiz, { fetchImpl: fetchAnotado("Stellar RPC is_known_root (vault)") })),
+      raizNaStellar: async (raiz, o) => (raizVault = await raizNaStellar(raiz, { ...o, fetchImpl: fetchAnotado("Stellar RPC is_known_root (vault)") })),
     };
     const corpo = await prepararLogin({ cofre, desafio, origemAberta: site.url, registro, stellar });
     alvo.innerHTML = `<span class="pequeno">Proof ready in ${corpo.msProva} ms. Sending to the site…</span>`;

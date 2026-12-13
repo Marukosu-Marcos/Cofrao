@@ -28,24 +28,24 @@ Cofrão combines a local encrypted vault with "log in with a proof":
 **Why Stellar.**
 - Soroban contracts can verify Groth16 proofs over BLS12-381, and the root check is an on-chain read.
 - Low, predictable fees make a public member-list anchor practical.
-- We had already built a Groth16 verifier for Stellar testnet with the Caatinga toolkit in an earlier project (a private access list), and Cofrão reuses it.
+- We had already built a Groth16 verifier for Stellar testnet with the Caatinga toolkit in an earlier project (a private access list), and Cofrão reuses its code.
 
 ## 5. Technology
 - **Zero knowledge:** Circom 2.2.3 membership circuit (Merkle tree of depth 5) with Poseidon hashing over BLS12-381, Groth16 proofs with snarkjs 0.7.5, with a trusted-setup ceremony of 3 contributions per phase plus a public beacon, run by a single operator.
-- **Caatinga:** the Groth16 verifier was generated with the Caatinga toolkit (`ctg zk`) in our earlier project, then adapted to be immutable. We deployed it with `stellar contract deploy` because `ctg deploy verifier` passes an admin to the constructor, and the immutable version has none. `@caatinga/zk` encodes the proofs for it.
+- **Caatinga:** the Groth16 verifier was generated with the Caatinga toolkit (`ctg zk`) in our earlier project, then adapted to be immutable. For Cofrão we deployed a new instance on testnet with `ctg deploy`. `@caatinga/zk` encodes the proofs for it.
 - **Stellar:** Soroban contracts in Rust with soroban-sdk (access list with recent roots; Groth16 verifier), `@stellar/stellar-sdk` 16 for root reads and transaction simulation, stellar-cli for the root updates.
 - **Vault:** runs in Node.js and in the browser; encrypted with scrypt + AES-256-GCM (@noble/hashes, @noble/ciphers).
 - **Demo:** web interface (Vite 6), two local test sites (Node.js) and a command-line vault.
-- **Contract IDs (testnet):** Cofrão access list `CC6T6KZBVIQMEX6H3FUQQS3OTZNRCHQIHYSXPJ7COTWOY2PXAGJXAHC5`; verifier, from our earlier project, `CCGET62Y5JRYK3HW4TLKKOVNVE7SKVUDV4FKS2YXTBGL4ZXVV3BYHGW5`.
-- **Reused from our earlier project:** the circuit, its trusted setup, the verifier contract and the access-list source code. **New in Cofrão:** the vault, login bound to each site, the registry with invites, the two demo sites, the web interface, our own access-list deployment and the tests.
+- **Contract IDs (testnet):** Cofrão access list `CCW4RZ6ML4BUJRRYMWJ3UVKTQ72ACT3U6GEV46JO7BYR4LICLP6L465N`; verifier `CD6VCGT73NJKZAKJUEEZDVKK6J6PT4E53HAOBZOPGUMUTEBYQAP46FBQ`.
+- **Reused from our earlier project:** the circuit, its trusted setup, the verifier and access-list source code. **New in Cofrão:** the vault, login bound to each site, the registry with invites, the two demo sites, the web interface, our own testnet deployments and the tests.
 
 ## 6. Status and roadmap
 **Working today (testnet prototype, fictional data only):**
 - Encrypted vault (web and command line) and identity generation. Passwords for regular sites can be stored encrypted; there is no autofill yet.
 - Registration with a single-use invite and a public commitment; Groth16 membership proof bound to site origin and challenge.
 - Two demo sites: each accepts the proof and shows a different pseudonym. A replayed proof, an expired challenge and a challenge relayed by another site are refused.
-- On Stellar testnet: when anchoring is enabled with the registry admin key (off by default in the public repo), each new registration updates the list root with a **real transaction** (`set_root`, [example](https://stellar.expert/explorer/testnet/tx/f7613032a4f8c4a35a176a582b943c9569691a868d4b7b0070975d8cdf26f94d)). Login only reads the root (`is_known_root`) and **simulates** the proof verifier (`verify_proof_embedded`); it sends no transaction.
-- The same verifier contract has checked proofs in real testnet transactions, sent from our earlier project through its own access-list contract: a [valid proof accepted](https://stellar.expert/explorer/testnet/tx/222cf65cbebd8ec1a7fe1d19a07624e235feffb394b644daea23724d3225be83) and a [tampered proof refused](https://stellar.expert/explorer/testnet/tx/d413d5b4eaa5489cce767f5bcffaddb28cc5b20fa16f881d3a043daf241795ea) (`InvalidProof`).
+- On Stellar testnet: when anchoring is enabled with the registry admin key (off by default in the public repo), each new registration updates the list root with a **real transaction** (`set_root`, [example from our first deployment](https://stellar.expert/explorer/testnet/tx/f7613032a4f8c4a35a176a582b943c9569691a868d4b7b0070975d8cdf26f94d)). Login only reads the root (`is_known_root`) and **simulates** the proof verifier (`verify_proof_embedded`); it sends no transaction.
+- Separately from the login, we sent real testnet transactions through Cofrão's contracts to show on-chain verification: a [valid proof accepted](https://stellar.expert/explorer/testnet/tx/4009dc782adfb79356407cf3da44d32c8456a3837118b127368900b78520d312), a [tampered proof refused](https://stellar.expert/explorer/testnet/tx/b254c8d74ade42461b628c37a8884aa141fef4afafef2410f5c800c6921ea15e) and a [replayed proof refused](https://stellar.expert/explorer/testnet/tx/8191c5d119d1609415a925028354b159db460ad35bc4e93433f9c768d3a3f45e).
 - Member revocation in the local registry.
 - Automated unit and end-to-end tests of the login flow, plus a separate test against Stellar testnet. The web interface was checked by hand.
 

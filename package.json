@@ -12,7 +12,9 @@
     "web:build": "vite build web",
     "test:transporte": "node --test lib/transporte/transporte.test.mjs",
     "test:stellar": "node --test --test-force-exit tests-rede/stellar.test.mjs",
-    "test:e2e": "node --test --test-force-exit tests-e2e/fluxo.e2e.test.mjs"
+    "test:e2e": "node --test --test-force-exit tests-e2e/fluxo.e2e.test.mjs",
+    "setup:testnet": "node scripts/setup-testnet.mjs",
+    "prova:onchain": "node scripts/prova-onchain.mjs"
   },
   "dependencies": {
     "@caatinga/zk": "3.14.1",
