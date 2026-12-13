@@ -158,6 +158,13 @@ footer{align-items:start;margin-top:18px}
 footer p{max-width:745px}
 @media(max-width:900px){.art{width:170px;right:0;top:25px}.hero p{max-width:70%}.grid{grid-template-columns:1fr 1fr}article,aside{padding:16px}li button{gap:6px;padding:9px 5px}}
 @media(max-width:740px){.grid{grid-template-columns:1fr;gap:12px}.art{display:none}.hero p{max-width:none;font-size:15px}.hero{padding:22px 0}footer{flex-direction:column}main{padding:0 14px 22px}.tag{font-size:11px}.brand{font-size:20px}nav{width:100%}nav button{font-size:14px;flex:1;padding:9px 2px}.controls button{padding:12px 9px;font-size:14px}.proof{padding:14px}.amount{font-size:40px}#detail{min-height:0}li a{font-size:12px}}
+@media(max-width:420px){
+  header{gap:6px}.tag{text-align:center;padding:5px 8px;text-wrap:balance}
+  nav button{min-height:44px}aside .row{flex-wrap:wrap;gap:2px 12px}
+  li{padding-right:6px}li a{padding:12px 0}
+  .controls{gap:6px}.controls button{padding-inline:6px}
+  footer a{padding:10px 0}
+}
 </style>
 <main>
 <header>
@@ -170,7 +177,7 @@ footer p{max-width:745px}
 <div class="hero">
 <div class="eyebrow">Recorded testnet run</div>
 <h1>Combinado do Cofrão</h1>
-<p>Pay in parts without a credit card. The contract holds each payment until the shop can receive the full amount.</p>
+<p>Pay in parts without a credit card. The contract holds each payment and pays the shop once you reach the full amount.</p>
 <svg class="art" viewBox="0 0 240 174" aria-hidden="true">
 <defs>
 <g id="coin" stroke="#90370f" stroke-width="2"><path fill="#ec8a26" d="M-25 0v7a25 10 0 0 0 50 0V0"/><ellipse rx="25" ry="10" fill="#fde68a"/><ellipse rx="16" ry="6" fill="#ffbf4e" stroke-width="1"/></g>
@@ -209,14 +216,14 @@ footer p{max-width:745px}
 <div class="row controls"><button class="back">← Back</button><button id="next"></button></div>
 </article>
 <aside>
-<div class="row"><h2>Transaction history</h2><small>Stellar Expert ↗</small></div>
+<div class="row"><h2>Transaction history</h2><small>Stellar Expert</small></div>
 <ol></ol>
 <p class="note" id="note"></p>
 </aside>
 </div>
 <div class="proof"><svg width="24" height="26" style="flex:none" viewBox="0 0 24 26" fill="none" stroke="#0f6b50" stroke-width="2"><path d="M12 2L2 6v6q0 7 10 12 10-5 10-12V6Z"/><path d="M7 12l3 3 7-7"/></svg>
 <p><b>Zero-knowledge sign-in accepted.</b> The shop verified the proof and saw the alias <code>151710630488…</code>. Accounts, amounts and dates are public on Stellar.</p></div>
-<footer><p>Read-only replay with fixed test data. No live sign-in or payments. Only the buyer signs the order. The deadline is at most 90 days. No early cancellation. Unaudited prototype.</p>
+<footer><p>Read-only replay with fixed test data. No live sign-in or payments. Only the buyer signs the order. The buyer has up to 90 days to pay. No early cancellation. Unaudited prototype.</p>
 <a href="https://stellar.expert/explorer/testnet/contract/CBYK5RFRVXTNYPYLDHIGXROLMM3IB2JBD574DSFOBNSHQRDZPXZV224B" target="_blank" rel="noopener noreferrer">View contract ↗</a></footer>
 </main>
 <script>
