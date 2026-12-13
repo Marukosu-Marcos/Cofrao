@@ -1,0 +1,14 @@
+exit=0
+ℹ Verifying imported ceremony for circuit "main"...
+ℹ Using cached snarkjs v0.7.5
+ℹ Running snarkjs zkey verify (this can take a while)...
+✔ Artifact hashes match ceremony.json
+✔ snarkjs zkey verify: proving key derives from the circuit and powers-of-tau
+✔ verification_key.json matches the key exported from the zkey
+
+ℹ Provenance (as recorded at import, not independently checked):
+ℹ   Ceremony:     caatinga-zk-acesso-privado-2026-12-08
+ℹ   Source:       local:ceremony/ (transcript em ceremony/TRANSCRIPT.md)
+ℹ   Participants: 3
+ℹ   Retrieved:    2026-12-08T20:57:13.051Z
+

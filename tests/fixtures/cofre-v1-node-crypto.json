@@ -1,0 +1,13 @@
+{
+ "versao": 1,
+ "kdf": {
+  "nome": "scrypt",
+  "N": 65536,
+  "r": 8,
+  "p": 1
+ },
+ "sal": "CC3unfVljqbvYWY65VBISA==",
+ "iv": "S33t7vAHO0IK7ktG",
+ "tag": "SmQJVqDJMUytJWozO+kGkw==",
+ "dados": "zRn+NzEAgghSu2rzC9hQnKTMDJojJjo0uBB7pFLH+3cQIbiaXJJQ9vSIs5/C/DMYXdzl+8Qecj4BSD/AHROxYqTRQ+35zTDnkuODm3Sg1Rxcrx/J+cPP806Ejah7U/GdYookMxGYquicHOWKMP0ZQlm/exMPCmup52RQYsmJMtdd/C0f0XwQvwAoXOLmAafDhvQrEJRyCg=="
+}

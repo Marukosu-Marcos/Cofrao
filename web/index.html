@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cofrão · ZK password vault (prototype)</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="aviso">Prototype · test data only · do not store real passwords</div>
+  <header>
+    <h1>Cofrão</h1>
+    <p class="sub">Open-source vault. Sign in to integrated sites with a zero-knowledge proof: no password sent, a different pseudonym per site, single-use challenge.</p>
+  </header>
+
+  <main>
+    <!-- 1. Criar / desbloquear -->
+    <section id="tela-cadeado" class="card">
+      <h2 id="titulo-cadeado">Create your vault</h2>
+      <form id="form-cadeado" autocomplete="off">
+        <label>Master password <small>(12+ characters, fictitious)</small>
+          <input id="senha" type="password" minlength="12" required autocomplete="new-password">
+        </label>
+        <label id="linha-confirma">Confirm master password
+          <input id="senha2" type="password" minlength="12" autocomplete="new-password">
+        </label>
+        <fieldset id="linha-identidade">
+          <legend>ZK identity</legend>
+          <label class="inline"><input type="radio" name="ident" value="nova" checked> New random identity (join a list with an invite)</label>
+          <label class="inline"><input type="radio" name="ident" value="teste"> Demo member #3 (public test secret, already on the Stellar-anchored list)</label>
+        </fieldset>
+        <button id="botao-cadeado" type="submit">Create vault</button>
+        <p id="msg-cadeado" class="msg"></p>
+      </form>
+      <p class="pequeno">Stored encrypted (scrypt + AES-256-GCM) in this browser's localStorage. <button id="apagar" type="button" class="link">Delete local vault</button></p>
+    </section>
+
+    <!-- 2. Cofre aberto -->
+    <section id="tela-cofre" hidden>
+      <div class="grade">
+        <div class="card">
+          <h2>1 · Your ZK identity</h2>
+          <p>Public commitment (the only thing that leaves the vault when you join):</p>
+          <p><code id="compromisso" class="grande"></code></p>
+          <p class="pequeno" id="tipo-identidade"></p>
+          <button id="trancar" class="secundario">Lock vault</button>
+        </div>
+
+        <div class="card">
+          <h2>2 · Join a list</h2>
+          <form id="form-cadastro" class="linha">
+            <input id="convite" value="CONVITE-DEMO-1" aria-label="Invite code">
+            <button type="submit">Join</button>
+          </form>
+          <p class="pequeno">Sends only the commitment to the registry (127.0.0.1:4100). Never the secret.</p>
+          <p id="msg-cadastro" class="msg"></p>
+          <p id="ancoragem" class="pequeno"></p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>3 · Sign in with proof</h2>
+        <div class="grade">
+          <div class="site" data-site="caju">
+            <h3>Loja Caju <small>127.0.0.1:4101</small></h3>
+            <p class="pequeno">Accepts the list root anchored on <b>Stellar testnet</b>; also runs the on-chain verifier (simulation).</p>
+            <button class="entrar">Sign in with proof</button>
+            <div class="resultado"></div>
+          </div>
+          <div class="site" data-site="mandacaru">
+            <h3>Clube Mandacaru <small>127.0.0.1:4102</small></h3>
+            <p class="pequeno">Accepts the local registry root; proof verified on the site's server. No blockchain.</p>
+            <button class="entrar">Sign in with proof</button>
+            <div class="resultado"></div>
+          </div>
+        </div>
+        <p><button id="replay" class="secundario" disabled>Replay last proof</button> <span class="pequeno">Sends the same proof again: the challenge is single-use, the site must refuse.</span></p>
+        <div id="resultado-replay"></div>
+      </div>
+
+      <div class="grade">
+        <div class="card">
+          <h2>Network transport</h2>
+          <label>Public calls (Stellar testnet RPC) go through
+            <select id="transporte">
+              <option value="direto">Direct</option>
+              <option value="nym">Nym mixnet (public SDK)</option>
+              <option value="veu">Véu (if installed)</option>
+            </select>
+          </label>
+          <p id="status-transporte" class="msg"></p>
+          <p><button id="testar-transporte" class="secundario">Test: Stellar RPC getLatestLedger</button>
+             <button id="testar-privacidade" class="secundario">Check privacy (IP echo)</button></p>
+          <p class="pequeno">A mixnet exit cannot reach 127.0.0.1, so the local demo sites and registry always use direct fetch. The private transport is used for the vault's public Stellar reads before proving. Each call is listed below with the transport it used.</p>
+        </div>
+
+        <div class="card">
+          <h2>Ordinary sites (passwords)</h2>
+          <p class="pequeno">Sites without proof login still use passwords. The vault keeps them encrypted, nothing more.</p>
+          <form id="form-senha" class="linha" autocomplete="off">
+            <input id="s-site" placeholder="site.example" required>
+            <input id="s-usuario" placeholder="user" required>
+            <input id="s-senha" type="password" placeholder="password" required autocomplete="new-password">
+            <button type="submit">Add</button>
+          </form>
+          <ul id="lista-senhas"></ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Network log <button id="limpar-log" class="link">clear</button></h2>
+        <table>
+          <thead><tr><th>time</th><th>call</th><th>transport</th><th>status</th><th>ms</th></tr></thead>
+          <tbody id="log"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <footer>Open source · ZK proofs: Groth16 (BLS12-381) via snarkjs in the browser · Stellar testnet (reads/simulation; the registry may anchor roots) · Network transport today: direct. Nym/Véu adapters are an interface, not integrated or tested end to end.</footer>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

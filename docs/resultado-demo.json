@@ -1,0 +1,105 @@
+{
+  "em": "2026-12-13T00:50:14.198Z",
+  "rede": "stellar testnet (simulateTransaction, nenhuma tx enviada)",
+  "passos": [
+    {
+      "passo": "1. Ana (membro de teste) entra na Loja Caju [Stellar]",
+      "ok": true,
+      "motivo": null,
+      "conta": "44afcc09daeb…",
+      "novaConta": true,
+      "raiz": "stellar:is_known_root",
+      "stellarLedger": 6219871,
+      "stellarInstrucoes": 56465758,
+      "msProva": 1336
+    },
+    {
+      "passo": "2. Ana entra de novo na Loja Caju (mesma conta)",
+      "ok": true,
+      "motivo": null,
+      "conta": "44afcc09daeb…",
+      "novaConta": false,
+      "raiz": "stellar:is_known_root",
+      "stellarLedger": 6219871,
+      "stellarInstrucoes": 56465758,
+      "msProva": 614
+    },
+    {
+      "passo": "3. Ana entra no Clube Mandacaru [registro] (outra conta)",
+      "ok": true,
+      "motivo": null,
+      "conta": "3091f6ce8507…",
+      "novaConta": true,
+      "raiz": "registro",
+      "stellarLedger": null,
+      "stellarInstrucoes": null,
+      "msProva": 567
+    },
+    {
+      "passo": "4. corpo de login valido (1a vez)",
+      "ok": true,
+      "motivo": null,
+      "conta": "44afcc09daeb…",
+      "novaConta": false,
+      "raiz": "stellar:is_known_root",
+      "stellarLedger": 6219871,
+      "stellarInstrucoes": 56465758,
+      "msProva": null
+    },
+    {
+      "passo": "5. o MESMO corpo reenviado (replay)",
+      "ok": false,
+      "motivo": "desafio",
+      "conta": null,
+      "novaConta": null,
+      "raiz": null,
+      "stellarLedger": null,
+      "stellarInstrucoes": null,
+      "msProva": null
+    },
+    {
+      "passo": "6. o mesmo corpo levado ao Mandacaru",
+      "ok": false,
+      "motivo": "desafio",
+      "conta": null,
+      "novaConta": null,
+      "raiz": null,
+      "stellarLedger": null,
+      "stellarInstrucoes": null,
+      "msProva": null
+    },
+    {
+      "passo": "7. Bia (cadastro novo) entra no Clube Mandacaru",
+      "ok": true,
+      "motivo": null,
+      "conta": "54ded8612372…",
+      "novaConta": true,
+      "raiz": "registro",
+      "stellarLedger": null,
+      "stellarInstrucoes": null,
+      "msProva": 562
+    },
+    {
+      "passo": "8. Bia tenta a Loja Caju (raiz nova nao esta na Stellar)",
+      "ok": false,
+      "motivo": "nenhuma raiz com esta identidade esta ancorada na Stellar",
+      "conta": null,
+      "novaConta": null,
+      "raiz": null,
+      "stellarLedger": null,
+      "stellarInstrucoes": null,
+      "msProva": null
+    },
+    {
+      "passo": "9. Ana continua entrando na Loja Caju (raiz antiga ancorada)",
+      "ok": true,
+      "motivo": null,
+      "conta": "44afcc09daeb…",
+      "novaConta": false,
+      "raiz": "stellar:is_known_root",
+      "stellarLedger": 6219872,
+      "stellarInstrucoes": 56465758,
+      "msProva": 614
+    }
+  ]
+}

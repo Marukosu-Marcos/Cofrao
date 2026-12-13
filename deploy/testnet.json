@@ -1,0 +1,34 @@
+{
+  "rede": "testnet",
+  "aviso": "TESTNET apenas. Nenhuma chave secreta aqui: a chave do admin fica no keystore do stellar CLI (alias cofrao-admin).",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "rpc": "https://soroban-testnet.stellar.org",
+  "adminPublico": "GC3K7SXUUUN35ACI2IW7PSBWU46SWEBD426QMPWNG66R77GV4SYMX5MM",
+  "contratos": {
+    "verifier": "CCGET62Y5JRYK3HW4TLKKOVNVE7SKVUDV4FKS2YXTBGL4ZXVV3BYHGW5",
+    "accessList": "CC6T6KZBVIQMEX6H3FUQQS3OTZNRCHQIHYSXPJ7COTWOY2PXAGJXAHC5"
+  },
+  "wasm": {
+    "accessList": "513c3f28abd70894fba039d311ac1fe2a8563d92702eeaf04a838e8aef11433d",
+    "nota": "sha256 de target/wasm32v1-none/release/access_list.wasm (cargo build --release --target wasm32v1-none -p access-list); o CLI informou que este wasm ja estava instalado na rede (mesmo hash)."
+  },
+  "transacoes": {
+    "deployAccessList": "b946f79aacb963fa82381b8ff297ab9e53a1b3691b781c944a62ddf34f6f0573",
+    "setRootInicial16MembrosTeste": {
+      "raiz": "1a56df02275bcbb72814f0d4595bc372b5bb0e15981d83759fbeef8cad83128d",
+      "tx": "61bd2af01075b9da81d0fc1ad6e4de59690b3ea315d6e8cd7d81fd40cb0118c1"
+    }
+  },
+  "fimAFim": {
+    "em": "2026-12-12",
+    "passos": "identidade nova -> cadastro com ANCORAR_STELLAR=1 -> set_root -> login na Loja Caju aceito (is_known_root no contrato do Cofrao + verify_proof_embedded simulado)",
+    "setRootCadastro": {
+      "raizHex": "1aeb4e1d9142ed727f305389121a1f7ada3b01c96238cd338b7277f38159c538",
+      "tx": "f7613032a4f8c4a35a176a582b943c9569691a868d4b7b0070975d8cdf26f94d"
+    },
+    "login": {
+      "ok": true,
+      "ledger": 6219786
+    }
+  }
+}

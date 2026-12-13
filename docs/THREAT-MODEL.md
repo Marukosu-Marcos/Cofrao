@@ -1,0 +1,68 @@
+# Threat model: Cofrão (prototype)
+
+Cofrão is a hackathon prototype with fictional data. It has had no audit. This file summarises [`docs/SECURITY-REVIEW.md`](docs/SECURITY-REVIEW.md), which has file:line references and fixes.
+
+## 0. What is actually demonstrated
+- Local vault (Node file or browser localStorage), encrypted with scrypt (N=2^16) + AES-256-GCM.
+- Registry with single-use invites on `127.0.0.1:4100`. It keeps commitments only, and the admin can revoke with a bearer token.
+- Two demo sites on localhost:
+  - **Loja Caju** accepts only roots anchored in the Cofrão access-list on Stellar testnet (`CC6T6KZB…`). It also *simulates* the Caatinga verifier (`CCGET62Y…`).
+  - **Clube Mandacaru** accepts the registry's roots and verifies proofs locally.
+- No login creates a Stellar transaction. The only real transactions were the admin's deploy and `set_root` (`deploy/testnet.json`).
+- All network traffic is direct. Véu/Nym is an adapter interface only, not integrated.
+
+## 1. Assets
+- Vault master password and the identity secret/trapdoor inside the vault.
+- Ordinary site passwords stored in the vault (fictional).
+- Unlinkability of one person's pseudonyms across sites.
+- Integrity of the member list: who may prove membership.
+- Login integrity: a proof answers exactly one challenge of one origin.
+
+## 2. Actors
+- **User / vault holder.**
+- **Registry operator and contract admin.** Decides membership, revokes, calls `set_root`. Trusted.
+- **Integrated site.** Honest-but-curious: it wants to link users. It may also be malicious, for example relaying challenges.
+- **Phishing site.** A different origin that relays a real site's challenge.
+- **Network observer.** On the demo this is localhost plain HTTP; in a deployment it would be the ISP or Wi-Fi.
+- **Public Stellar RPC operator.**
+- **Ceremony participants.**
+- **Anyone who reads the repo.** Knows the TEST secrets and the demo invite codes.
+
+## 3. Trust assumptions
+1. The registry admin is honest about membership. Stellar makes root changes public and timestamped, not trustless.
+2. Sites trust **one** public RPC (`soroban-testnet.stellar.org`) for `is_known_root` and the simulation result.
+3. Groth16 soundness depends on the Caatinga multi-party ceremony. All contributors (AI agents) ran on **one machine under one operator**. Hashes match the transcript, but "at least one honest participant" is a declaration, not something we can prove.
+4. The 16 initial members are **TEST identities whose secrets are in the repo** (`lib/tree.mjs`). Anyone can prove as them, and anyone can compute their pseudonyms on every site. The anchored root on testnet contains exactly these 16 members.
+5. The user's device and browser are not compromised.
+
+## 4. Threats and mitigations per component
+
+| Component | Threat | Mitigation in code | Gap |
+|---|---|---|---|
+| Vault | Offline guessing of the master password | scrypt N=2^16, r=8, p=1; minimum 12 characters | N below current guidance (2^17); AAD does not cover the header |
+| Vault | Leak of the password through the process | none | CLI reads `COFRE_SENHA` from the environment |
+| Vault | Tampering with the vault file | GCM tag; the error does not say whether the password was wrong or the file was altered | none |
+| Registry | Invite abuse / Sybil | single-use invites, list capped at 32, per-IP limit | invite codes are public in the repo; the operator can add any leaf |
+| Registry | Revoked member keeps access | leaf set to 0; older roots dropped from the accepted set (e2e tested) | applies to the registry policy only |
+| Sites | Replay | challenge is single-use, deleted before any `await`; TTL 120 s | none |
+| Sites | Phishing / cross-site reuse | scope and signal derived from the origin the vault opened; site checks both | in the browser, the "opened origin" comes from the web app, not from an extension |
+| Sites | Captured proof submitted first by someone else | none | proof is not bound to a client key or session |
+| Sites | DoS | per-IP limiter, cap on pending challenges, 64 KB body limit | not load-tested; each login triggers RPC calls |
+| Sites | Activity tracking | logs keep only an 8-hex pseudonym prefix | `/estado` publishes the timeline |
+| Circuit | Forged proof | Groth16 with ceremony artifacts (hashes verified) | ceremony caveat (assumption 3) |
+| Circuit | Field alias (x vs x+r) | sites require 4 inputs `< r`; contract rejects non-canonical inputs | none |
+| Contract | Unknown root accepted | `is_known_root` over a ring of the 6 latest roots; only the admin can `set_root` | no revoke; an old root stays valid until 6 newer roots push it out |
+| Network | IP/timing links pseudonyms; RPC sees who checks which root | none | Véu/Nym not integrated (roadmap) |
+
+## 5. What is NOT protected
+- Anonymity against network observers, the RPC or the registry (timing, IP).
+- Logins as TEST members. These prove nothing about who the person is.
+- A compromised device, a lost master password (no recovery), or session theft (no session is created after login).
+- Soundness if every ceremony participant colluded or kept their entropy.
+- Availability of the testnet or the public RPC.
+
+## 6. Residual risks
+- The anonymity set is at most 32 members, and in the demo it is effectively only the real members (1-3).
+- A user who is in a TEST-only anchored list on Caju has no privacy at all.
+- The circuit, the contracts, the vault and the dependencies have not been audited.
+- Some dependency versions use caret ranges; `npm ci` with the lockfile mitigates this.

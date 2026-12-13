@@ -1,0 +1,43 @@
+[32;22m[INFO]  [39;1msnarkJS[0m: Reading r1cs
+[32;22m[INFO]  [39;1msnarkJS[0m: Reading tauG1
+[32;22m[INFO]  [39;1msnarkJS[0m: Reading tauG2
+[32;22m[INFO]  [39;1msnarkJS[0m: Reading alphatauG1
+[32;22m[INFO]  [39;1msnarkJS[0m: Reading betatauG1
+[32;22m[INFO]  [39;1msnarkJS[0m: Circuit hash: 
+		5d8ccf27 bcff0057 f8c3206d cd9dbf98
+		d4db6396 116ef51e 78d2ca9c 57f4baa4
+		7a23df5a bc782817 80479cdb 547e2547
+		1cdc9ab7 0c51f548 474c2a17 e0468aa7
+[32;22m[INFO]  [39;1msnarkJS[0m: Circuit Hash: 
+		5d8ccf27 bcff0057 f8c3206d cd9dbf98
+		d4db6396 116ef51e 78d2ca9c 57f4baa4
+		7a23df5a bc782817 80479cdb 547e2547
+		1cdc9ab7 0c51f548 474c2a17 e0468aa7
+[32;22m[INFO]  [39;1msnarkJS[0m: -------------------------
+[32;22m[INFO]  [39;1msnarkJS[0m: contribution #4 Beacon fase 2 - Stellar testnet ledger 6147918:
+		98947e02 0ef2c4f2 88f0ea06 46aa6e9b
+		624a571f c7b8a7c4 64bc1e2f bfdc11ea
+		5d6e6981 5133e1be b70f92de d61f3c10
+		c1ba2cb5 7eab3ba3 28ca7f21 e1437296
+[32;22m[INFO]  [39;1msnarkJS[0m: Beacon generator: b51247364292febf0fc260b9f3d02c3ec258d71510f09b14c370659a95c374e3
+[32;22m[INFO]  [39;1msnarkJS[0m: Beacon iterations Exp: 10
+[32;22m[INFO]  [39;1msnarkJS[0m: -------------------------
+[32;22m[INFO]  [39;1msnarkJS[0m: contribution #3 Fase 2 - Contribuicao 3 - MP Lab:
+		b844849e 575f8934 d5c92616 4a1d55bc
+		7e4394d2 db173086 18b3beb3 37f8ed8b
+		d4a70792 1e8929c0 3e5f6c32 dea1df0f
+		79a1b22b 7bca630e b2e8ca1a 4c473d98
+[32;22m[INFO]  [39;1msnarkJS[0m: -------------------------
+[32;22m[INFO]  [39;1msnarkJS[0m: contribution #2 Fase 2 - Contribuicao 2 - subagente D (Cyber):
+		f4a04b45 cda1a3fc c76ed47f cd6e356c
+		30d60b21 8997c521 b4799acc 9c6f0824
+		b4221886 fce54681 938d1690 23b81055
+		ea90904e 2be9a177 fa173638 8acbe400
+[32;22m[INFO]  [39;1msnarkJS[0m: -------------------------
+[32;22m[INFO]  [39;1msnarkJS[0m: contribution #1 Fase 2 - Contribuicao 1 - subagente C (Cyber):
+		e3779cb6 19161715 026f1702 4ada1c0a
+		c4b22a41 f412f4c9 9842fd4f 59f236c0
+		20416e3b 3cd89216 7f801d16 b2e689f8
+		35201173 39f26f2f b45a0ee2 1e4d3c02
+[32;22m[INFO]  [39;1msnarkJS[0m: -------------------------
+[32;22m[INFO]  [39;1msnarkJS[0m: ZKey Ok!

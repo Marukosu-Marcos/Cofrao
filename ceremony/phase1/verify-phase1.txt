@@ -1,0 +1,81 @@
+[32;22m[INFO]  [39;1msnarkJS[0m: Powers Of tau file OK!
+[32;22m[INFO]  [39;1msnarkJS[0m: Next challenge hash: 
+		d156a0b7 a40bc6c0 51e1286a 9f61c18a
+		340ad091 2e9064ef 902f37f5 65dc498e
+		6dbd16f2 bfb80189 c8e798f7 bbe76cfc
+		6138f445 018176e9 c1f3fbbb e5fd11d6
+[32;22m[INFO]  [39;1msnarkJS[0m: -----------------------------------------------------
+[32;22m[INFO]  [39;1msnarkJS[0m: Contribution #4: Beacon fase 1 - Stellar testnet ledger 6147810
+[32;22m[INFO]  [39;1msnarkJS[0m: Next Challenge: 
+		d156a0b7 a40bc6c0 51e1286a 9f61c18a
+		340ad091 2e9064ef 902f37f5 65dc498e
+		6dbd16f2 bfb80189 c8e798f7 bbe76cfc
+		6138f445 018176e9 c1f3fbbb e5fd11d6
+[32;22m[INFO]  [39;1msnarkJS[0m: Response Hash:
+		aac89290 8c962783 5179b8a0 39c43b7b
+		84571d06 11645fdf 25e8d67a d86cef6e
+		2330e103 c20fdada 4d8d427c 654e6181
+		024a8584 3a0ffbfb 3b3e5ab0 0cf78133
+[32;22m[INFO]  [39;1msnarkJS[0m: Response Hash:
+		857d617d 4ef42c3e c9990cad 92fecef3
+		533b3d50 a2deccc3 14c4056a 108a0717
+		0c21f946 35605e61 7cc1a754 e57d59c0
+		080a6c3e fb5af63c 853c1ff4 7889bb2a
+[32;22m[INFO]  [39;1msnarkJS[0m: Beacon generator: 215377f953b9f470b4e507e1c9caac1402c291d1b8b5e0c976dbe5e937a95f9d
+[32;22m[INFO]  [39;1msnarkJS[0m: Beacon iterations Exp: 10
+[32;22m[INFO]  [39;1msnarkJS[0m: Powers Of tau file OK!
+[32;22m[INFO]  [39;1msnarkJS[0m: -----------------------------------------------------
+[32;22m[INFO]  [39;1msnarkJS[0m: Contribution #3: Contribuicao 3 - MP Lab
+[32;22m[INFO]  [39;1msnarkJS[0m: Next Challenge: 
+		857d617d 4ef42c3e c9990cad 92fecef3
+		533b3d50 a2deccc3 14c4056a 108a0717
+		0c21f946 35605e61 7cc1a754 e57d59c0
+		080a6c3e fb5af63c 853c1ff4 7889bb2a
+[32;22m[INFO]  [39;1msnarkJS[0m: Response Hash:
+		13242c25 21d59f08 a2cc9b76 c0be5266
+		ca1e8188 fb5f5727 0e07efbb 3503a8fd
+		ebd5e8e3 95719580 fe25bdd9 72ad6a15
+		bc39d253 2b091f61 4aab960a 40740ace
+[32;22m[INFO]  [39;1msnarkJS[0m: Response Hash:
+		73b9d181 a7104c89 374efe73 a482079a
+		cfc3453b 9ee634a0 856ecd93 4520419f
+		651fad3c 6e0ea074 43be1e64 4c088816
+		7da23968 0c04a325 6d58c592 59b91ec1
+[32;22m[INFO]  [39;1msnarkJS[0m: Powers Of tau file OK!
+[32;22m[INFO]  [39;1msnarkJS[0m: -----------------------------------------------------
+[32;22m[INFO]  [39;1msnarkJS[0m: Contribution #2: Contribuicao 2 - subagente B (Cyber)
+[32;22m[INFO]  [39;1msnarkJS[0m: Next Challenge: 
+		73b9d181 a7104c89 374efe73 a482079a
+		cfc3453b 9ee634a0 856ecd93 4520419f
+		651fad3c 6e0ea074 43be1e64 4c088816
+		7da23968 0c04a325 6d58c592 59b91ec1
+[32;22m[INFO]  [39;1msnarkJS[0m: Response Hash:
+		81b10808 8724a48a f50ba798 7115fd0a
+		0071379b 3e292940 33cac4b1 d6a70f8b
+		45e11510 1496ea5a 12d36028 fa6282c5
+		c89eebd4 3be9b0b8 15d79f33 bb224ed9
+[32;22m[INFO]  [39;1msnarkJS[0m: Response Hash:
+		5ab3f2ea d5455419 e2d4c533 3a113ee4
+		5b58e9b4 3a65797c f73c5ba4 726c3e03
+		582264ef 2beae192 1cb69097 2b5e1fb1
+		230f7bc6 bf92a292 b5470cf9 738b5e3e
+[32;22m[INFO]  [39;1msnarkJS[0m: Powers Of tau file OK!
+[32;22m[INFO]  [39;1msnarkJS[0m: -----------------------------------------------------
+[32;22m[INFO]  [39;1msnarkJS[0m: Contribution #1: Contribuicao 1 - subagente A (Cyber)
+[32;22m[INFO]  [39;1msnarkJS[0m: Next Challenge: 
+		5ab3f2ea d5455419 e2d4c533 3a113ee4
+		5b58e9b4 3a65797c f73c5ba4 726c3e03
+		582264ef 2beae192 1cb69097 2b5e1fb1
+		230f7bc6 bf92a292 b5470cf9 738b5e3e
+[32;22m[INFO]  [39;1msnarkJS[0m: Response Hash:
+		61d0dbde 44f49cda 9487e51d 1e8e2041
+		63c8101f a864ef9f 204119e3 ec28960c
+		6804c284 26f83156 49e1c199 0e3c9c69
+		c5e49b36 44df02bc 6e2b1cd6 5dfe6420
+[32;22m[INFO]  [39;1msnarkJS[0m: Response Hash:
+		c93aa3e0 5fc2bccf 14a8bae8 93b0cfbc
+		83eebb2f 628c366d be7407b3 7798f7c2
+		73e13081 90642fd0 ed3a5503 9cf701e6
+		5182189d e5ee8375 a62fa62d ac11cf08
+[32;22m[INFO]  [39;1msnarkJS[0m: -----------------------------------------------------
+[32;22m[INFO]  [39;1msnarkJS[0m: Powers of Tau Ok!

@@ -1,0 +1,134 @@
+// Sobe, so em 127.0.0.1: o registro (4100) e os dois sites de teste (4101 e 4102).
+//  - Loja Caju (4101): raiz aceita = a que esta no access-list da Stellar testnet; prova verificada tambem no verificador on-chain (simulacao).
+//  - Clube Mandacaru (4102): raiz aceita = a do registro; prova verificada so localmente (snarkjs). Sem blockchain.
+// Dados ficticios: o registro comeca com os 16 membros de TESTE do Caatinga (segredos publicos, so para teste).
+// Seguranca basica: limite por IP em /desafio, /entrar, /cadastro; corpo ate 64 KB; teto de desafios pendentes.
+// ANCORAR_STELLAR=1: apos cada cadastro/revogacao o registro chama set_root no access-list do Cofrao (stellar CLI,
+// chave no keystore do CLI). Sem a flag, a raiz nova fica so local e /arvore diz que ela nao esta ancorada.
+// REGISTRO_TOKEN_ADMIN (env, opcional): habilita POST /revogar com "authorization: Bearer <token>". Sem ele, /revogar nao existe.
+import http from "node:http";
+import { timingSafeEqual, createHash } from "node:crypto";
+import { Registro } from "../lib/registro.mjs";
+import { criarLimitador } from "../lib/limite.mjs";
+import { TESTNET } from "../lib/stellar.mjs";
+import { criarSite } from "../lib/site.mjs";
+import { TEST_MEMBERS, commitment } from "../lib/tree.mjs";
+
+const HOST = "127.0.0.1";
+// pagina do cofre (versao web); outras origens locais via CORS_ORIGENS="http://localhost:5173,..."
+const CORS_ORIGENS = new Set(["http://127.0.0.1:4199", "http://localhost:4199", ...(process.env.CORS_ORIGENS || "").split(",").map((x) => x.trim()).filter(Boolean)]);
+const LIMITE_POR_MINUTO = Number(process.env.LIMITE_POR_MINUTO) || 120; // /desafio e /entrar, por IP
+const LIMITE_CADASTRO_POR_MINUTO = Number(process.env.LIMITE_CADASTRO_POR_MINUTO) || 20;
+
+const ipDe = (req) => req.socket.remoteAddress || "?";
+function limitar(limitador, req, res) {
+  if (limitador.permitir(ipDe(req) + "|" + req.url)) return false;
+  responder(res, 429, { erro: "muitas requisicoes; tente de novo em 1 minuto" }, req);
+  return true;
+}
+
+function responder(res, status, corpo, req) {
+  const h = { "content-type": typeof corpo === "string" ? "text/html; charset=utf-8" : "application/json", "cache-control": "no-store" };
+  const o = req?.headers.origin;
+  if (o && CORS_ORIGENS.has(o)) Object.assign(h, { "access-control-allow-origin": o, "access-control-allow-headers": "content-type, authorization", "access-control-allow-methods": "GET,POST" });
+  res.writeHead(status, h);
+  res.end(typeof corpo === "string" ? corpo : JSON.stringify(corpo));
+}
+
+async function lerJson(req, limite = 64 * 1024) {
+  let s = "";
+  for await (const c of req) { s += c; if (s.length > limite) throw new Error("corpo grande demais"); }
+  return s ? JSON.parse(s) : {};
+}
+
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function paginaDoSite(site) {
+  const linhas = site.eventos.slice(-12).reverse().map((e) =>
+    `<tr><td>${new Date(e.em).toLocaleTimeString("pt-BR")}</td><td>${e.ok ? "entrou" : "recusado"}</td><td>${e.ok ? esc(e.conta) + "…" + (e.novaConta ? " (conta nova)" : "") : esc(e.motivo)}</td></tr>`).join("");
+  const politica = site.politicaRaiz === "stellar" ? "lista ancorada na Stellar testnet + verificador on-chain (simulação)" : "lista do registro local, prova verificada no servidor (sem blockchain)";
+  return `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>${esc(site.nome)}</title>
+<style>body{font:16px system-ui;max-width:720px;margin:2rem auto;padding:0 1rem;color:#1d1d1d}h1{margin:.2rem 0}.tag{background:#fde68a;padding:.1rem .4rem;border-radius:4px;font-size:.8rem}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ddd;padding:.35rem;text-align:left}code{background:#f3f3f3;padding:.1rem .3rem}</style>
+<span class="tag">SITE DE TESTE · dados fictícios</span><h1>${esc(site.nome)}</h1>
+<p>Entrar sem senha: o cofre prova que você está na lista, sem dizer quem é.</p>
+<p>Origem: <code>${esc(site.origem)}</code><br>Política: ${politica}<br>Contas (pseudônimos): ${site.contas.size}</p>
+<h2>Últimas tentativas</h2><table><tr><th>hora</th><th>resultado</th><th>conta / motivo</th></tr>${linhas || "<tr><td colspan=3>nenhuma ainda</td></tr>"}</table>
+<p style="color:#666;font-size:.85rem">Para entrar: <code>node cofre/cli.mjs entrar ${esc(site.origem)}</code></p></html>`;
+}
+
+function servirSite(site, porta) {
+  const limitador = criarLimitador({ max: LIMITE_POR_MINUTO });
+  return http.createServer(async (req, res) => {
+    try {
+      if (req.method === "POST" && limitar(limitador, req, res)) return;
+      if (req.method === "OPTIONS") return responder(res, 204, "", req);
+      if (req.method === "GET" && req.url === "/") return responder(res, 200, paginaDoSite(site), req);
+      if (req.method === "POST" && req.url === "/desafio") return responder(res, 200, site.novoDesafio(), req);
+      if (req.method === "POST" && req.url === "/entrar") {
+        const r = await site.entrar(await lerJson(req));
+        return responder(res, r.ok ? 200 : 401, r, req);
+      }
+      if (req.method === "GET" && req.url === "/estado") return responder(res, 200, { nome: site.nome, contas: site.contas.size, eventos: site.eventos.slice(-20) }, req);
+      responder(res, 404, { erro: "nao encontrado" }, req);
+    } catch (e) { responder(res, e.status || 400, { erro: String(e.message).slice(0, 120) }, req); }
+  }).listen(porta, HOST);
+}
+
+const hashTok = (t) => createHash("sha256").update(String(t)).digest();
+function adminAutorizado(req, tokenAdmin) {
+  if (!tokenAdmin) return false;
+  const m = /^Bearer (.+)$/.exec(req.headers.authorization || "");
+  return !!m && timingSafeEqual(hashTok(m[1]), hashTok(tokenAdmin));
+}
+
+function servirRegistro(registro, porta, { ancorar, tokenAdmin }) {
+  const limitador = criarLimitador({ max: LIMITE_CADASTRO_POR_MINUTO });
+  const publicarRaiz = async (raiz) => {
+    if (!ancorar) return { ok: false, nota: "ancoragem desligada (ANCORAR_STELLAR != 1): raiz so local" };
+    const a = await ancorar(raiz);
+    registro.ancoragens.set(raiz.toString(), a);
+    return a;
+  };
+  return http.createServer(async (req, res) => {
+    try {
+      if (req.method === "OPTIONS") return responder(res, 204, "", req);
+      if (req.method === "POST" && limitar(limitador, req, res)) return;
+      if (req.method === "GET" && req.url === "/arvore") return responder(res, 200, registro.publico(), req);
+      if (req.method === "POST" && req.url === "/cadastro") {
+        const r = registro.cadastrar(await lerJson(req));
+        const ancoragem = await publicarRaiz(r.raiz);
+        return responder(res, 200, { indice: r.indice, raiz: r.raiz.toString(), ancoragem }, req);
+      }
+      if (req.method === "POST" && req.url === "/revogar" && tokenAdmin) {
+        if (!adminAutorizado(req, tokenAdmin)) return responder(res, 403, { erro: "nao autorizado" }, req);
+        const r = registro.revogar(await lerJson(req));
+        const ancoragem = await publicarRaiz(r.raiz);
+        return responder(res, 200, { indice: r.indice, raiz: r.raiz.toString(), ancoragem }, req);
+      }
+      responder(res, 404, { erro: "nao encontrado" }, req);
+    } catch (e) { responder(res, 400, { erro: String(e.message).slice(0, 120) }, req); }
+  }).listen(porta, HOST);
+}
+
+export async function subirTudo({
+  portas = [4100, 4101, 4102],
+  convites = ["CONVITE-DEMO-1", "CONVITE-DEMO-2", "CONVITE-DEMO-3"],
+  ancorarStellar = process.env.ANCORAR_STELLAR === "1",
+  tokenAdmin = process.env.REGISTRO_TOKEN_ADMIN || null,
+} = {}) {
+  const registro = new Registro({ convites, folhasIniciais: TEST_MEMBERS.map(commitment) });
+  // a raiz inicial (16 membros de TESTE) foi ancorada no deploy (deploy/testnet.json)
+  registro.ancoragens.set(registro.raiz().toString(), { ok: true, tx: "61bd2af01075b9da81d0fc1ad6e4de59690b3ea315d6e8cd7d81fd40cb0118c1", contrato: TESTNET.accessList });
+  const ancorar = ancorarStellar ? (await import("../lib/ancora-stellar.mjs")).ancorarRaiz : null;
+  const caju = criarSite({ nome: "Loja Caju", origem: `http://${HOST}:${portas[1]}`, politicaRaiz: "stellar", verificarStellar: true });
+  const mandacaru = criarSite({ nome: "Clube Mandacaru", origem: `http://${HOST}:${portas[2]}`, politicaRaiz: "registro", registroConhece: (r) => registro.conhece(r) });
+  const servidores = [servirRegistro(registro, portas[0], { ancorar, tokenAdmin }), servirSite(caju, portas[1]), servirSite(mandacaru, portas[2])];
+  const urls = { registro: `http://${HOST}:${portas[0]}`, caju: caju.origem, mandacaru: mandacaru.origem };
+  return { registro, caju, mandacaru, urls, fechar: () => Promise.all(servidores.map((s) => new Promise((r) => s.close(r)))) };
+}
+
+if (process.argv[1]?.replace(/\\/g, "/").endsWith("sites/server.mjs")) {
+  const { urls } = await subirTudo();
+  console.log(`ancoragem Stellar: ${process.env.ANCORAR_STELLAR === "1" ? "LIGADA (set_root em " + TESTNET.accessList + ")" : "desligada (raizes novas so locais)"}`);
+  console.log(`registro  ${urls.registro}/arvore\nLoja Caju ${urls.caju}  (Stellar)\nMandacaru ${urls.mandacaru}  (registro local)\nCtrl+C para parar.`);
+}

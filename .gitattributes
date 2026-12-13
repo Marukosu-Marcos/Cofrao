@@ -1,0 +1,8 @@
+# artefatos com hash fixado (cerimonia, ceremony.json, demo): sem conversao de fim de linha
+ceremony/phase1/* -text
+ceremony/phase2/* -text
+zk/.artifacts/zk/main/* -text
+demo/public/zk/* -text
+zk/*.zkey -text
+zk/*.wasm -text
+zk/verification_key.json -text
