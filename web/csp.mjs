@@ -40,7 +40,7 @@ export const metaCsp = (politica) => `<meta http-equiv="Content-Security-Policy"
 
 /** sha256 de cada <script> escrito dentro do HTML (sem src), no formato que a CSP espera. */
 export function hashesDosScripts(html) {
-  return [...html.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => `'sha256-${createHash("sha256").update(m[1], "utf8").digest("base64")}'`);
+  return [...html.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => `'sha256-${createHash("sha256").update(m[1].replace(/\r\n?/g, "\n"), "utf8").digest("base64")}'`);
 }
 
 export function politicaCombinado(html) {

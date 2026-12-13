@@ -115,6 +115,12 @@ test("CSP da pagina do cofre: sem script nem estilo dentro do HTML, sem eval; a 
   assert.equal(hashesDosScripts("<script>a()</script><script src=x.js></script>").length, 1);
 });
 
+test("CSP calcula o mesmo hash para finais de linha LF, CRLF e CR", () => {
+  const html = "<script>primeira()\nsegunda()</script><script>terceira()\nquarta()</script>";
+  assert.deepEqual(hashesDosScripts(html.replace(/\n/g, "\r\n")), hashesDosScripts(html));
+  assert.deepEqual(hashesDosScripts(html.replace(/\n/g, "\r")), hashesDosScripts(html));
+});
+
 test("CSP da pagina do Combinado: so os dois scripts da propria pagina, sem rede e sem arquivo de fora", () => {
   const html = readFileSync(new URL("../combinado/index.html", import.meta.url), "utf8");
   const p = politicaCombinado(html);
