@@ -66,6 +66,7 @@ After logging in with a Cofrão proof, the buyer pays an order in parts with a S
 
 - Contract, deployed with `ctg deploy carne`: [`CBYK5RFRVXTNYPYLDHIGXROLMM3IB2JBD574DSFOBNSHQRDZPXZV224B`](https://stellar.expert/explorer/testnet/contract/CBYK5RFRVXTNYPYLDHIGXROLMM3IB2JBD574DSFOBNSHQRDZPXZV224B); source in `contracts/carne/` (8 unit tests: `cargo test --manifest-path contracts/carne/Cargo.toml --lib`).
 - Run it: `npm run combinado:demo` (about 2 minutes, real testnet transactions from throwaway accounts, no key needed). It ends with `all as expected`.
+- See it step by step: open [`combinado/index.html`](combinado/index.html) in a browser. It is a read-only replay of a recorded testnet run, with links to the 7 real transactions. It does not sign in or send payments.
 - Settlement: [`46ac5605…`](https://stellar.expert/explorer/testnet/tx/46ac56054f782f1df9d5c253c669864767469182fd62d935c268d4c323f5e157) (third part pays the merchant). Refund after the deadline: [`d56915a3…`](https://stellar.expert/explorer/testnet/tx/d56915a382884c87396460f7a1e63fca84d88bb8128d40185ae607e753c7cf8f).
 - The contract was deployed under its working name, `carne`, so its folder and its Caatinga entry keep that name.
 - All transactions, cost analysis, risks and compliance notes: [`docs/COMBINADO.md`](docs/COMBINADO.md).

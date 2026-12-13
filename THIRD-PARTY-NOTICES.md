@@ -42,5 +42,5 @@ SOFTWARE.
 
 ## Hanken Grotesk (font)
 
-`web/fontes/hanken-grotesk-latin.woff2` is the Latin subset of Hanken Grotesk, taken from the npm package `@fontsource-variable/hanken-grotesk` 5.3.1.
+`web/fontes/hanken-grotesk-latin.woff2` is the Latin subset of Hanken Grotesk, taken from the npm package `@fontsource-variable/hanken-grotesk` 5.3.1. The same subset font is embedded in `combinado/index.html`.
 Copyright 2021 The Hanken Grotesk Project Authors (https://github.com/marcologous/hanken-grotesk). SIL Open Font License 1.1, full text in `web/fontes/OFL.txt`.
