@@ -1,10 +1,25 @@
 # Cofrão ZK
 
-**Prototype.** An open-source password vault where signing in to integrated sites needs only a zero-knowledge proof: no password is sent, each site sees a different pseudonym, and the member-list root is anchored in a Soroban contract on Stellar testnet.
+> Trabalho posterior ao prazo do Caatinga Bounties; o que foi enviado está nas tags submission-zk e submission-payments.
 
-> Hackathon prototype with fictional data. Not audited. Do not use real passwords, identities or mainnet accounts.
+**Protótipo.** Um cofre de senhas de código aberto em que, para entrar nos sites integrados, basta uma prova de conhecimento zero: nenhuma senha é enviada, cada site vê um pseudônimo diferente e a raiz da lista de membros fica ancorada em um contrato Soroban na testnet da Stellar.
 
-## Como testar (jurados, uns 5 minutos)
+> Protótipo de hackathon com dados fictícios. Sem auditoria. Não use senhas reais, identidades reais nem contas da mainnet.
+
+## Como se usa
+
+Maquetes das telas, nos modos claro e escuro, só com dados de teste. Elas mostram o desenho da próxima versão da tela; a tela deste repositório pode ter pequenas diferenças.
+
+| Passo | Modo claro | Modo escuro |
+|---|---|---|
+| **1. Crie o cofre.** Invente uma senha mestra de 12 caracteres ou mais. O cofre fica cifrado só neste navegador. | ![Criar o cofre, modo claro](docs/telas/02-criar-claro.webp) | ![Criar o cofre, modo escuro](docs/telas/02-criar-escuro.webp) |
+| **2. Entre em um site com a prova.** O site recebe uma prova e um pseudônimo, nunca a sua senha. Uma prova copiada é recusada. | ![Entrar com prova, modo claro](docs/telas/04-prova-claro.webp) | ![Entrar com prova, modo escuro](docs/telas/04-prova-escuro.webp) |
+| **3. Pague um pedido em partes.** Na aba **Combinado do Cofrão**, o contrato guarda cada parte e paga a loja quando o valor se completa. É a reprodução de uma execução gravada na testnet. | ![Pagar em partes no Combinado, modo claro](docs/telas/05-pagar-claro.webp) | ![Pagar em partes no Combinado, modo escuro](docs/telas/05-pagar-escuro.webp) |
+
+Para abrir: rode `npm run sites` em um terminal, `npm run web` em outro e abra `http://127.0.0.1:4199`. O botão no canto superior direito troca entre claro e escuro, e a escolha fica guardada no navegador.
+O site tem duas abas no topo: **Gerenciador de senhas** (azul) e **Combinado do Cofrão** (verde).
+
+## Teste rápido (uns 5 minutos)
 
 Não precisa de carteira nem de conta na Stellar. Você só precisa do Node.js 22 ou mais novo e de internet. O cofre roda no seu computador e lê a testnet da Stellar.
 
@@ -17,275 +32,274 @@ Não precisa de carteira nem de conta na Stellar. Você só precisa do Node.js 2
 
 O login não envia transação: ele lê a testnet e simula o verificador. Para enviar transações reais na testnet, rode `npm run prova:onchain`. O programa cria e abastece uma conta descartável sozinho.
 
-A tela está em português. O roteiro completo, em inglês, vem a seguir.
+## Roteiro completo (uns 5 minutos, sem nenhuma chave nossa)
 
-## Judge quick start (about 5 minutes, no key from us)
+Você precisa do Node.js 22 ou mais novo (`node -v`), do npm e de internet. Não precisa de conta na Stellar, de Rust nem do stellar CLI. Rode tudo na pasta do repositório.
 
-You need Node.js 22 or newer (`node -v`), npm and internet access. No Stellar account, no Rust, no stellar CLI. Run everything from the repo folder.
-
-| # | Command | What you should see |
+| # | Comando | O que você deve ver |
 |---|---|---|
-| 1 | `npm ci` | Installs dependencies (npm audit warnings are expected) |
-| 2 | `npm test` | `pass 15`, `fail 0` (offline) |
-| 3 | `npm run prova:onchain` | Four stellar.expert links: case 1 `SUCCESS`, cases 2 and 3 `FAILED (contract error #5)`, case 4 `FAILED (contract error #4)`. These are real testnet transactions paid by a throwaway account created by the script |
-| 4 | `npm run setup:testnet` | Creates your own throwaway testnet account and your own access-list contract; ends with `is_known_root = true` and the links |
-| 5 | Terminal 1, bash: `ANCORAR_STELLAR=1 npm run sites` | `ancoragem Stellar: LIGADA` and three local addresses (ports 4100, 4101, 4102). Leave it running |
-|   | Terminal 1, PowerShell: `$env:ANCORAR_STELLAR='1'; npm run sites` | Same |
-| 6 | Terminal 2: `npm run web` | Vite serves the vault at `http://127.0.0.1:4199`. Leave it running |
-| 7 | Browser, `http://127.0.0.1:4199`: create a vault (fictitious password, 12+ characters, "Nova identidade aleatória"), click **Entrar** with `CONVITE-DEMO-1` | "Joined at position #16", then the new root "anchored on Stellar testnet (view transaction …)". Takes 5 to 10 seconds: it is a real transaction signed by your throwaway account |
-| 8 | Click **Entrar na Loja Caju**, then **Entrar no Clube Mandacaru**. The "Etapas ao vivo" panel shows each step as it happens, with its time | `ACEITO` on both, with two different pseudonyms |
-| 9 | Click **Repetir a última prova** | `REPETIÇÃO RECUSADA` |
+| 1 | `npm ci` | Instala as dependências (avisos do npm audit são esperados) |
+| 2 | `npm test` | `pass 15`, `fail 0` (sem internet) |
+| 3 | `npm run prova:onchain` | Quatro links do stellar.expert: caso 1 `SUCCESS`, casos 2 e 3 `FAILED (contract error #5)`, caso 4 `FAILED (contract error #4)`. São transações reais na testnet, pagas por uma conta descartável criada pelo próprio programa |
+| 4 | `npm run setup:testnet` | Cria a sua conta descartável na testnet e o seu contrato access-list; termina com `is_known_root = true` e os links |
+| 5 | Terminal 1, bash: `ANCORAR_STELLAR=1 npm run sites` | `ancoragem Stellar: LIGADA` e três endereços locais (portas 4100, 4101 e 4102). Deixe rodando |
+|   | Terminal 1, PowerShell: `$env:ANCORAR_STELLAR='1'; npm run sites` | O mesmo |
+| 6 | Terminal 2: `npm run web` | O Vite serve o cofre em `http://127.0.0.1:4199`. Deixe rodando |
+| 7 | No navegador, em `http://127.0.0.1:4199`: crie um cofre (senha fictícia, 12 caracteres ou mais, "Nova identidade aleatória") e clique em **Entrar** com `CONVITE-DEMO-1` | "Você entrou na posição 16" e, em seguida, a raiz nova "ancorada na testnet da Stellar", com o link da transação. Leva de 5 a 10 segundos: é uma transação real, assinada pela sua conta descartável |
+| 8 | Clique em **Entrar na Loja Caju** e depois em **Entrar no Clube Mandacaru**. O painel "Etapas ao vivo" mostra cada etapa na hora em que acontece, com o tempo | `ACEITO` nos dois, com dois pseudônimos diferentes |
+| 9 | Clique em **Repetir a última prova** | `REPETIÇÃO RECUSADA` |
 
-If something goes wrong:
-- **Port already in use (`EADDRINUSE`)**: another program is using 4100, 4101, 4102 or 4199. Close it and run the command again.
-- **The page shows "Unlock your vault" instead of "Create"**: this browser has a vault from an earlier run. Click **Apagar cofre local** (it only removes the local test vault).
-- **Join or Loja Caju is refused after you restarted `npm run sites`**: the registry starts again from the 16 test members, so click **Apagar cofre local**, create the vault again and join with `CONVITE-DEMO-1` (invites reset on restart).
-- **Steps 3 or 4 fail with a network or friendbot error**: Stellar testnet or its faucet is unavailable. Wait a minute and run the command again; both are safe to repeat. After `npm ci`, `npm test` and `npm run test:e2e` work offline; `npm run demo` needs the Stellar testnet RPC.
-- **Start over**: stop both terminals, delete the `.dados` folder, and repeat from step 4.
+Se algo der errado:
+- **Porta em uso (`EADDRINUSE`)**: outro programa está usando a 4100, 4101, 4102 ou 4199. Feche esse programa e rode o comando de novo.
+- **A página mostra "Abra o seu cofre" em vez de "Crie o seu cofre"**: este navegador tem um cofre de uma execução anterior. Clique em **Apagar cofre local** (isso remove só o cofre de teste local).
+- **A entrada na lista ou a Loja Caju recusa depois que você reiniciou `npm run sites`**: o registro recomeça dos 16 membros de teste. Clique em **Apagar cofre local**, crie o cofre de novo e entre com `CONVITE-DEMO-1` (os convites voltam ao início quando o servidor reinicia).
+- **Os passos 3 ou 4 falham com erro de rede ou do friendbot**: a testnet da Stellar ou a torneira de moedas de teste está fora do ar. Espere um minuto e rode o comando de novo; os dois podem ser repetidos sem risco. Depois do `npm ci`, `npm test` e `npm run test:e2e` funcionam sem internet; `npm run demo` precisa do RPC da testnet da Stellar.
+- **Começar do zero**: pare os dois terminais, apague a pasta `.dados` e repita a partir do passo 4.
 
-Details of each step are in [How to run](#how-to-run).
+Os detalhes de cada passo estão em [Como rodar](#como-rodar).
 
-## Proof on-chain (Stellar testnet)
+## Prova on-chain (testnet da Stellar)
 
-Real transactions, not simulations. They call `access()` on the Cofrão access-list contract, which checks the root and the nullifier and asks the Groth16 verifier (deployed with `ctg deploy`) to check the proof. Run them yourself with `npm run prova:onchain` (no key needed: the script creates a throwaway account funded by friendbot).
+Transações reais, não simulações. Elas chamam `access()` no contrato access-list do Cofrão ZK, que confere a raiz e o nullifier e pede ao verificador Groth16 (implantado com `ctg deploy`) que confira a prova. Rode você mesmo com `npm run prova:onchain` (sem chave: o programa cria uma conta descartável abastecida pelo friendbot).
 
-| Case | Result on-chain | Transaction |
+| Caso | Resultado on-chain | Transação |
 |---|---|---|
-| Valid proof | SUCCESS | [`4009dc78…20d312`](https://stellar.expert/explorer/testnet/tx/4009dc782adfb79356407cf3da44d32c8456a3837118b127368900b78520d312) |
-| Same proof, challenge (signal) swapped | FAILED, contract error 5 `InvalidProof` | [`85168a24…65acbb`](https://stellar.expert/explorer/testnet/tx/85168a24856e45e50670626be61cda4ff556d9c5c379ffefb9b072defd65acbb) |
-| Tampered proof (point A replaced) | FAILED, contract error 5 `InvalidProof` | [`b254c8d7…1ea15e`](https://stellar.expert/explorer/testnet/tx/b254c8d74ade42461b628c37a8884aa141fef4afafef2410f5c800c6921ea15e) |
-| Accepted proof sent again (replay) | FAILED, contract error 4 `NullifierUsed` | [`8191c5d1…a3f45e`](https://stellar.expert/explorer/testnet/tx/8191c5d119d1609415a925028354b159db460ad35bc4e93433f9c768d3a3f45e) |
+| Prova válida | SUCCESS | [`4009dc78…20d312`](https://stellar.expert/explorer/testnet/tx/4009dc782adfb79356407cf3da44d32c8456a3837118b127368900b78520d312) |
+| Mesma prova, com o desafio (signal) trocado | FAILED, erro 5 do contrato, `InvalidProof` | [`85168a24…65acbb`](https://stellar.expert/explorer/testnet/tx/85168a24856e45e50670626be61cda4ff556d9c5c379ffefb9b072defd65acbb) |
+| Prova adulterada (ponto A substituído) | FAILED, erro 5 do contrato, `InvalidProof` | [`b254c8d7…1ea15e`](https://stellar.expert/explorer/testnet/tx/b254c8d74ade42461b628c37a8884aa141fef4afafef2410f5c800c6921ea15e) |
+| Prova aceita enviada de novo (repetição) | FAILED, erro 4 do contrato, `NullifierUsed` | [`8191c5d1…a3f45e`](https://stellar.expert/explorer/testnet/tx/8191c5d119d1609415a925028354b159db460ad35bc4e93433f9c768d3a3f45e) |
 
-## Bounty requirements: where to find each one
+## Requisitos do bounty: onde está cada um
 
-| Requirement (ZK & Privacy track) | Where |
+| Requisito (trilha ZK & Privacy) | Onde |
 |---|---|
-| Caatinga ZK flow (`ctg zk init`, `ctg zk build`) or a justified alternative | Run in our earlier project, not in this repo. Justification: Cofrão uses the same circuit, and rebuilding it would replace the proving key that came out of the ceremony. We reuse the artifacts byte for byte (hashes in `ceremony/`) and used `ctg build` and `ctg deploy` here. See [How Caatinga is used](#how-caatinga-is-used) |
-| Original circuit | `zk/circuits/main.circom` (Merkle membership + nullifier + signal). Reused from our earlier project, declared in [Reused vs new](#reused-vs-new) |
-| Verifier deployed on testnet with Caatinga | `ctg deploy verifier`: [`CD6VCGT73NJKZAKJUEEZDVKK6J6PT4E53HAOBZOPGUMUTEBYQAP46FBQ`](https://stellar.expert/explorer/testnet/contract/CD6VCGT73NJKZAKJUEEZDVKK6J6PT4E53HAOBZOPGUMUTEBYQAP46FBQ); `caatinga.config.ts`, `caatinga.artifacts.json` (seeded with the empty file from `ctg init --minimal`, see FRICTION-LOG item 10; all content written by `ctg deploy`, never edited by hand), log in `docs/ctg/deploy-verifier.txt` |
-| Valid proof accepted and invalid proof rejected on-chain | Table above; `npm run prova:onchain`; hashes in `deploy/testnet.json` |
-| Threat model | [`docs/THREAT-MODEL.md`](docs/THREAT-MODEL.md) |
-| Circuit, verifier contract and proof scripts in the repo | `zk/circuits/`, `zk/contracts/verifier/`, `contracts/access-list/`, `lib/zk.mjs`, `scripts/prova-onchain.mjs` |
-| Repeatable deploy instructions | [Reproduce](#reproduce) |
-| Automated test showing an invalid proof rejected | Offline: `npm test` (`tests/login.test.mjs`, tampered public signals). On testnet: `npm run test:stellar` (simulation) and `npm run prova:onchain` (real transactions; exits non-zero unless the three rejections fail on-chain with the expected error). Contract level: `cargo test -p access-list --lib` (`contracts/access-list/src/test.rs`: bad proof rejected without storing the nullifier, unknown root, non-canonical inputs) |
-| Demo video (max 3 min) | Link in the submission form |
-| Caatinga friction log | [`FRICTION-LOG.md`](FRICTION-LOG.md) |
-| `ctg doctor`, first and last run | `docs/ctg/doctor-antes-sem-config.txt` (first run in this repo), `docs/ctg/doctor-antes.txt`, `docs/ctg/doctor-depois.txt` (last, "Status: ready"). The outputs from the earlier project were not kept |
-| Usage metrics (time to first `ctg deploy`, commands used and ignored, versions, starting template) | [`FRICTION-LOG.md`](FRICTION-LOG.md), item 10 |
-| Testnet only; `caatinga.config.ts` and `caatinga.artifacts.json` in the repo | [`caatinga.config.ts`](caatinga.config.ts) (testnet only), [`caatinga.artifacts.json`](caatinga.artifacts.json); no mainnet deployment exists |
-| Open-source license | Apache-2.0 ([LICENSE](LICENSE)), third-party notices in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) |
+| Fluxo ZK do Caatinga (`ctg zk init`, `ctg zk build`) ou alternativa justificada | Rodado no nosso projeto anterior, não neste repositório. Justificativa: o Cofrão ZK usa o mesmo circuito, e compilar de novo trocaria a chave de prova que saiu da cerimônia. Reaproveitamos os artefatos byte a byte (hashes em `ceremony/`) e usamos `ctg build` e `ctg deploy` aqui. Veja [Como o Caatinga é usado](#como-o-caatinga-é-usado) |
+| Circuito original | `zk/circuits/main.circom` (pertencimento em árvore de Merkle + nullifier + signal). Reaproveitado do nosso projeto anterior, declarado em [Reaproveitado e novo](#reaproveitado-e-novo) |
+| Verificador implantado na testnet com o Caatinga | `ctg deploy verifier`: [`CD6VCGT73NJKZAKJUEEZDVKK6J6PT4E53HAOBZOPGUMUTEBYQAP46FBQ`](https://stellar.expert/explorer/testnet/contract/CD6VCGT73NJKZAKJUEEZDVKK6J6PT4E53HAOBZOPGUMUTEBYQAP46FBQ); `caatinga.config.ts`, `caatinga.artifacts.json` (começou com o arquivo vazio do `ctg init --minimal`, veja o item 10 do FRICTION-LOG; todo o conteúdo foi escrito pelo `ctg deploy`, nunca editado à mão), registro em `docs/ctg/deploy-verifier.txt` |
+| Prova válida aceita e prova inválida recusada on-chain | Tabela acima; `npm run prova:onchain`; hashes em `deploy/testnet.json` |
+| Modelo de ameaças | [`docs/THREAT-MODEL.md`](docs/THREAT-MODEL.md) |
+| Circuito, contrato verificador e scripts de prova no repositório | `zk/circuits/`, `zk/contracts/verifier/`, `contracts/access-list/`, `lib/zk.mjs`, `scripts/prova-onchain.mjs` |
+| Instruções de implantação que podem ser repetidas | [Reproduzir](#reproduzir) |
+| Teste automatizado que mostra uma prova inválida recusada | Sem internet: `npm test` (`tests/login.test.mjs`, sinais públicos adulterados). Na testnet: `npm run test:stellar` (simulação) e `npm run prova:onchain` (transações reais; termina com erro se as três recusas não falharem on-chain com o erro esperado). No contrato: `cargo test -p access-list --lib` (`contracts/access-list/src/test.rs`: prova ruim recusada sem guardar o nullifier, raiz desconhecida, entradas fora da forma canônica) |
+| Vídeo de demonstração (até 3 min) | Link no formulário de inscrição |
+| Registro de atritos com o Caatinga | [`FRICTION-LOG.md`](FRICTION-LOG.md) |
+| `ctg doctor`, primeira e última execução | `docs/ctg/doctor-antes-sem-config.txt` (primeira execução neste repositório), `docs/ctg/doctor-antes.txt`, `docs/ctg/doctor-depois.txt` (última, "Status: ready"). As saídas do projeto anterior não foram guardadas |
+| Métricas de uso (tempo até o primeiro `ctg deploy`, comandos usados e ignorados, versões, modelo inicial) | [`FRICTION-LOG.md`](FRICTION-LOG.md), item 10 |
+| Só testnet; `caatinga.config.ts` e `caatinga.artifacts.json` no repositório | [`caatinga.config.ts`](caatinga.config.ts) (só testnet), [`caatinga.artifacts.json`](caatinga.artifacts.json); não existe implantação na mainnet |
+| Licença de código aberto | Apache-2.0 ([LICENSE](LICENSE)), avisos de terceiros em [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) |
 
-## Combinado do Cofrão (payments in parts)
+## Combinado do Cofrão (pagamento em partes)
 
-After logging in with a Cofrão proof, the buyer pays an order in parts with a Stellar asset (native XLM on testnet). The `carne` contract holds the parts, pays the merchant in the same transaction that completes the total, and returns the parts to the buyer if the deadline passes first. No admin, no upgrade, no fee. Testnet prototype, not audited, no real funds.
+Depois de entrar com uma prova do Cofrão ZK, o comprador paga um pedido em partes com um ativo da Stellar (XLM nativo na testnet). O contrato `carne` guarda as partes, paga a loja na mesma transação que completa o total e devolve as partes ao comprador se o prazo vencer antes. Sem administrador, sem atualização, sem taxa. Protótipo na testnet, sem auditoria e sem dinheiro real.
 
-- Contract, deployed with `ctg deploy carne`: [`CBYK5RFRVXTNYPYLDHIGXROLMM3IB2JBD574DSFOBNSHQRDZPXZV224B`](https://stellar.expert/explorer/testnet/contract/CBYK5RFRVXTNYPYLDHIGXROLMM3IB2JBD574DSFOBNSHQRDZPXZV224B); source in `contracts/carne/` (8 unit tests: `cargo test --manifest-path contracts/carne/Cargo.toml --lib`).
-- Run it: `npm run combinado:demo` (about 2 minutes, real testnet transactions from throwaway accounts, no key needed). It ends with `all as expected`.
-- See it step by step: with `npm run web` running, open http://127.0.0.1:4199/combinado.html, or use the "Combinado" tab at the top of the vault (one site, two tabs). The file [`combinado/index.html`](combinado/index.html) also opens by itself in a browser, but then the tabs do not work. It is a read-only replay of a recorded testnet run, with links to the 7 real transactions. It does not sign in or send payments.
-- Settlement: [`46ac5605…`](https://stellar.expert/explorer/testnet/tx/46ac56054f782f1df9d5c253c669864767469182fd62d935c268d4c323f5e157) (third part pays the merchant). Refund after the deadline: [`d56915a3…`](https://stellar.expert/explorer/testnet/tx/d56915a382884c87396460f7a1e63fca84d88bb8128d40185ae607e753c7cf8f).
-- The contract was deployed under its working name, `carne`, so its folder and its Caatinga entry keep that name.
-- All transactions, cost analysis, risks and compliance notes: [`docs/COMBINADO.md`](docs/COMBINADO.md).
+- Contrato, implantado com `ctg deploy carne`: [`CBYK5RFRVXTNYPYLDHIGXROLMM3IB2JBD574DSFOBNSHQRDZPXZV224B`](https://stellar.expert/explorer/testnet/contract/CBYK5RFRVXTNYPYLDHIGXROLMM3IB2JBD574DSFOBNSHQRDZPXZV224B); código em `contracts/carne/` (8 testes unitários: `cargo test --manifest-path contracts/carne/Cargo.toml --lib`).
+- Para rodar: `npm run combinado:demo` (uns 2 minutos, transações reais na testnet a partir de contas descartáveis, sem chave). Termina com `all as expected`.
+- Para ver passo a passo: com `npm run web` rodando, abra http://127.0.0.1:4199/combinado.html ou use a aba **Combinado do Cofrão** no topo do cofre (um site, duas abas). O arquivo [`combinado/index.html`](combinado/index.html) também abre sozinho no navegador, mas aí as abas não funcionam. É a reprodução, só para leitura, de uma execução gravada na testnet, com links para as 7 transações reais. Ela não faz login nem envia pagamentos.
+- Liquidação: [`46ac5605…`](https://stellar.expert/explorer/testnet/tx/46ac56054f782f1df9d5c253c669864767469182fd62d935c268d4c323f5e157) (a terceira parte paga a loja). Devolução depois do prazo: [`d56915a3…`](https://stellar.expert/explorer/testnet/tx/d56915a382884c87396460f7a1e63fca84d88bb8128d40185ae607e753c7cf8f).
+- O contrato foi implantado com o nome de trabalho `carne`; por isso a pasta e a entrada dele no Caatinga mantêm esse nome.
+- Todas as transações, a análise de custo, os riscos e as notas de conformidade: [`docs/COMBINADO.md`](docs/COMBINADO.md).
 
-## Problem
+## Problema
 
-Passwords leak, get reused and get phished. "Sign in with X" fixes reuse but hands one company a log of every site you visit and links your accounts together.
+Senhas vazam, são reaproveitadas e caem em golpes de página falsa (phishing). "Entrar com X" resolve o reaproveitamento, mas entrega a uma só empresa o registro de todos os sites que você visita e liga as suas contas umas às outras.
 
-## What it does
+## O que ele faz
 
-- A local vault (encrypted file, scrypt + AES-256-GCM) holds a ZK identity and, for ordinary sites, regular passwords.
-- You join a member list with an invite. Only a public commitment leaves the vault.
-- To sign in to an integrated site, the vault answers the site's one-time challenge with a Groth16 proof: "I am in the list", bound to that site's origin and that challenge.
-- The site gets a stable pseudonym for you (the nullifier for its origin). Another site gets a different pseudonym that it cannot link to the first one.
-- The list root is published to a Soroban access-list contract on Stellar testnet; a site can check that a proof uses an anchored root.
+- Um cofre local (arquivo cifrado, scrypt + AES-256-GCM) guarda uma identidade ZK e, para sites comuns, senhas normais.
+- Você entra em uma lista de membros com um convite. Só um compromisso público sai do cofre.
+- Para entrar em um site integrado, o cofre responde ao desafio de uso único do site com uma prova Groth16: "estou na lista", presa à origem daquele site e àquele desafio.
+- O site recebe um pseudônimo estável para você (o nullifier da origem dele). Outro site recebe um pseudônimo diferente, que não dá para ligar ao primeiro.
+- A raiz da lista é publicada em um contrato access-list Soroban na testnet da Stellar; um site pode conferir se a prova usa uma raiz ancorada.
 
-## Who it is for
+## Para quem é
 
-Developers and sites that want passwordless, privacy-preserving login for a closed community (members, customers, event guests) without running an identity provider that learns who logs in where. The vault does query the registry before each login, so the registry sees IP and time, but not which site.
+Desenvolvedores e sites que querem login sem senha e com privacidade para uma comunidade fechada (membros, clientes, convidados de um evento), sem manter um provedor de identidade que fica sabendo quem entra onde. O cofre consulta o registro antes de cada login; por isso o registro vê o IP e a hora, mas não o site.
 
-## Architecture
+## Arquitetura
 
 ```
-  ┌──────────── user's machine ────────────┐
-  │  Vault (encrypted file / browser)      │
-  │   identity secret ──► Groth16 prover   │
+  ┌───────── computador do usuário ────────┐
+  │  Cofre (arquivo cifrado / navegador)   │
+  │   segredo ──► gerador de prova Groth16 │
   └───────┬───────────────────┬────────────┘
-          │ 1. commitment     │ 3. proof (root, pseudonym, scope, challenge)
-          ▼  (+ invite)       ▼
-   ┌─────────────┐      ┌───────────────┐  2. one-time challenge
-   │  Registry   │      │  Site A / B   │◄────────────────────── vault
-   │ (list of    │      │ checks scope, │
-   │ commitments)│      │ challenge,    │  4. is_known_root / verify (simulated)
-   └──────┬──────┘      │ proof, root   ├──────────────┐
-          │ set_root    └───────────────┘              ▼
-          ▼ (admin tx)                     ┌──────────────────────────┐
-   ┌───────────────────────────────┐       │ Stellar testnet (Soroban)│
-   │ access-list contract (Cofrão) │◄──────┤ public RPC reads         │
-   │ verifier (Caatinga toolkit)   │       └──────────────────────────┘
-   └───────────────────────────────┘          ▲
-                                              │ optional: the vault's own RPC reads
-                                              │ via the Nym mixnet (or Véu)
+          │ 1. compromisso    │ 3. prova (raiz, pseudônimo, escopo, desafio)
+          ▼  (+ convite)      ▼
+   ┌─────────────┐      ┌───────────────┐  2. desafio de uso único
+   │  Registro   │      │  Site A / B   │◄────────────────────── cofre
+   │ (lista de   │      │ confere       │
+   │ compromis-  │      │ escopo,       │  4. is_known_root / verify (simulado)
+   │ sos)        │      │ desafio,      ├──────────────┐
+   └──────┬──────┘      │ prova e raiz  │              ▼
+          │ set_root    └───────────────┘  ┌──────────────────────────┐
+          ▼ (tx do admin)                  │ Testnet da Stellar       │
+   ┌───────────────────────────────┐       │ (Soroban), leituras pelo │
+   │ contrato access-list          │◄──────┤ RPC público              │
+   │ (Cofrão ZK)                   │       └──────────────────────────┘
+   │ verificador (Caatinga)        │          ▲
+   └───────────────────────────────┘          │ opcional: as leituras do cofre
+                                              │ pela mixnet da Nym (ou pelo Véu)
 ```
 
-Local demo: registry on `127.0.0.1:4100`, "Loja Caju" on `:4101` (root must be anchored on Stellar + proof also checked by simulating the on-chain verifier), "Clube Mandacaru" on `:4102` (root from the local registry, proof verified locally, no blockchain). Web vault (Vite) on `:4199`.
+Demonstração local: registro em `127.0.0.1:4100`, "Loja Caju" em `:4101` (a raiz precisa estar ancorada na Stellar, e a prova também é conferida simulando o verificador on-chain), "Clube Mandacaru" em `:4102` (raiz do registro local, prova conferida localmente, sem blockchain). Cofre web (Vite) em `:4199`.
 
-## How to run
+## Como rodar
 
-Prerequisites: Node.js 22+ (developed on Node 24, Windows), npm, internet access for the Stellar steps. You do not need a Stellar account or key: logins are reads and simulations, and the two optional steps that send transactions (`npm run prova:onchain`, `npm run setup:testnet`) create throwaway testnet accounts funded by friendbot.
+Pré-requisitos: Node.js 22 ou mais novo (desenvolvido no Node 24, Windows), npm e internet para os passos da Stellar. Você não precisa de conta nem de chave da Stellar: os logins são leituras e simulações, e os dois passos opcionais que enviam transações (`npm run prova:onchain` e `npm run setup:testnet`) criam contas descartáveis na testnet, abastecidas pelo friendbot.
 
 ```sh
 npm ci
-npm run demo          # ONE command: starts registry + 2 sites, runs the full flow, overwrites docs/resultado-demo.json (tracked; git status will show it changed)
+npm run demo          # UM comando: sobe o registro e os 2 sites, roda o fluxo inteiro e sobrescreve docs/resultado-demo.json (arquivo versionado; o git status vai mostrar a mudança)
 ```
 
-Tests:
+Testes:
 
 ```sh
-npm test                          # unit tests, offline (Stellar replaced by a test double)
-npm run test:e2e                  # end-to-end over real HTTP, servers started in-process, offline
-E2E_STELLAR=1 npm run test:e2e    # same, plus Loja Caju steps against Stellar testnet (PowerShell: $env:E2E_STELLAR='1'; npm run test:e2e)
-npm run test:stellar              # real Stellar testnet simulations (is_known_root, verify_proof_embedded)
-npm run test:transporte           # transport adapters (direct / nym / véu)
-npm run prova:onchain             # REAL testnet transactions: 1 proof accepted, 3 rejected (prints the links)
+npm test                          # testes unitários, sem internet (a Stellar é trocada por um dublê de teste)
+npm run test:e2e                  # ponta a ponta por HTTP real, servidores no mesmo processo, sem internet
+E2E_STELLAR=1 npm run test:e2e    # o mesmo, mais os passos da Loja Caju contra a testnet da Stellar (PowerShell: $env:E2E_STELLAR='1'; npm run test:e2e)
+npm run test:stellar              # simulações reais na testnet da Stellar (is_known_root, verify_proof_embedded)
+npm run test:transporte           # adaptadores de transporte (direto / nym / véu)
+npm run prova:onchain             # transações REAIS na testnet: 1 prova aceita e 3 recusadas (imprime os links)
 ```
 
-### Interactive demo (web UI + 2 sites)
+### Demonstração interativa (tela web + 2 sites)
 
 ```sh
-npm run setup:testnet   # once, optional but recommended: your own throwaway testnet account + your own access-list contract
-ANCORAR_STELLAR=1 npm run sites   # terminal 1 (PowerShell: $env:ANCORAR_STELLAR='1'; npm run sites). Without setup:testnet, run only: npm run sites (in PowerShell, first clear it: Remove-Item Env:ANCORAR_STELLAR)
-#                     registry http://127.0.0.1:4100, Loja Caju http://127.0.0.1:4101, Clube Mandacaru http://127.0.0.1:4102
-npm run web        # terminal 2: web vault http://127.0.0.1:4199
+npm run setup:testnet   # uma vez, opcional mas recomendado: a sua conta descartável na testnet + o seu contrato access-list
+ANCORAR_STELLAR=1 npm run sites   # terminal 1 (PowerShell: $env:ANCORAR_STELLAR='1'; npm run sites). Sem o setup:testnet, rode só: npm run sites (no PowerShell, limpe antes: Remove-Item Env:ANCORAR_STELLAR)
+#                     registro http://127.0.0.1:4100, Loja Caju http://127.0.0.1:4101, Clube Mandacaru http://127.0.0.1:4102
+npm run web        # terminal 2: cofre web http://127.0.0.1:4199
 ```
 
-Fictitious invite codes: `CONVITE-DEMO-1`, `CONVITE-DEMO-2`, `CONVITE-DEMO-3` (single use; reset when `npm run sites` restarts).
+Convites fictícios: `CONVITE-DEMO-1`, `CONVITE-DEMO-2`, `CONVITE-DEMO-3` (uso único; voltam ao início quando `npm run sites` reinicia).
 
-Click by click:
-1. Open `http://127.0.0.1:4199`. Under "Crie o seu cofre", type a fictitious master password (12+ chars) twice.
-2. Choose "Nova identidade aleatória" and click **Criar cofre** (stored encrypted in this browser's localStorage).
-3. In "Join a list", keep `CONVITE-DEMO-1` and click **Entrar**. Only the commitment is sent.
-4. In "Entrar com prova", click **Entrar no Clube Mandacaru**: accepted, a new pseudonym appears. Click again: same pseudonym.
-5. Click **Repetir a última prova**: the site refuses (single-use challenge).
-6. Loja Caju accepts only roots anchored on Stellar. If you ran `npm run setup:testnet` and started the sites with `ANCORAR_STELLAR=1`, your registration in step 3 sent a real `set_root` transaction signed by your own throwaway account (the tx hash is shown), so click **Entrar na Loja Caju**: accepted, with a pseudonym different from the Mandacaru one. Without that setup, the login of a brand-new member to Loja Caju stops before a proof is sent (`PAROU`: the list root is not on Stellar, and our admin key is not in the repo); to see Caju accept in that case, click **Trancar cofre**, then **Apagar cofre local**, recreate with "Membro de demonstração nº 3" (public TEST secret) and sign in to both sites.
-7. Optional, Nym mixnet: keep the vault that Loja Caju accepted in step 6. Under "Caminho na rede" choose **Mixnet da Nym (SDK público)** and wait for `Ativo` (it took 8 to 33 s here). Click **Conferir privacidade (IP)**: it asks a public echo service (api.ipify.org) for your IP, directly and through the mixnet, and compares the two. Then click **Entrar na Loja Caju**: the live steps show the Stellar read going through the mixnet, and under "Detalhes técnicos" the result shows `Vault check: root on Stellar … via Nym mixnet (public SDK)`, and the network log shows the transport of each registry, site and Stellar call (the IP echo calls are not logged).
-8. Open `http://127.0.0.1:4101` and `:4102` to see each site's log of attempts.
-9. To see a proof rejected by the contract itself, run `npm run prova:onchain` and open the printed links.
+Clique a clique:
+1. Abra `http://127.0.0.1:4199`. Em "Crie o seu cofre", digite duas vezes uma senha mestra fictícia (12 caracteres ou mais).
+2. Escolha "Nova identidade aleatória" e clique em **Criar cofre** (ele fica cifrado no localStorage deste navegador).
+3. Em "Entre em uma lista", mantenha `CONVITE-DEMO-1` e clique em **Entrar**. Só o compromisso é enviado.
+4. Em "Entrar com prova", clique em **Entrar no Clube Mandacaru**: aceito, e aparece um pseudônimo novo. Clique de novo: o mesmo pseudônimo.
+5. Clique em **Repetir a última prova**: o site recusa (desafio de uso único).
+6. A Loja Caju só aceita raízes ancoradas na Stellar. Se você rodou `npm run setup:testnet` e subiu os sites com `ANCORAR_STELLAR=1`, a sua entrada na lista (passo 3) enviou uma transação `set_root` real, assinada pela sua conta descartável (o hash da transação aparece na tela). Então clique em **Entrar na Loja Caju**: aceito, com um pseudônimo diferente do que o Mandacaru viu. Sem essa preparação, o login de um membro novo na Loja Caju para antes de enviar a prova (`PAROU`: a raiz da lista não está na Stellar, e a nossa chave de administrador não está no repositório). Para ver a Caju aceitar nesse caso, clique em **Trancar cofre**, depois em **Apagar cofre local**, recrie o cofre com "Membro de demonstração nº 3" (segredo público de TESTE) e entre nos dois sites.
+7. Opcional, mixnet da Nym: mantenha o cofre que a Loja Caju aceitou no passo 6. Em "Caminho na rede", escolha **Mixnet da Nym (SDK público)** e espere aparecer `Ativo` (aqui levou de 8 a 33 s). Clique em **Conferir privacidade (IP)**: o cofre pergunta o seu IP a um serviço público de eco (api.ipify.org), direto e pela mixnet, e compara os dois. Depois clique em **Entrar na Loja Caju**: as etapas ao vivo mostram a leitura da Stellar passando pela mixnet; em "Detalhes técnicos", o resultado mostra `Cofre conferiu: raiz na Stellar … via mixnet da Nym (SDK público)`; e o registro de rede mostra o transporte de cada chamada ao registro, aos sites e à Stellar (as chamadas ao eco de IP não entram no registro).
+8. Abra `http://127.0.0.1:4101` e `:4102` para ver o histórico de tentativas de cada site.
+9. Para ver uma prova recusada pelo próprio contrato, rode `npm run prova:onchain` e abra os links impressos.
 
-`npm run setup:testnet` is plain JavaScript (`@stellar/stellar-sdk`; no stellar CLI, no Rust). It generates a keypair in `.dados/testnet-admin.json` (git-ignored, never printed, stored unencrypted: testnet only), funds it with friendbot, creates a new instance of the access-list contract from the wasm already installed on testnet (admin = your account, verifier = the one deployed with `ctg deploy`), sends the initial `set_root` (16 public TEST members) and prints the stellar.expert links. Run it again and it changes nothing; delete the two files in `.dados/` to start over. While `.dados/testnet-local.json` exists, the registry and Loja Caju use your contract (`COFRAO_TESTNET_LOCAL=0` ignores it).
+O `npm run setup:testnet` é JavaScript puro (`@stellar/stellar-sdk`; sem stellar CLI e sem Rust). Ele gera um par de chaves em `.dados/testnet-admin.json` (ignorado pelo git, nunca impresso, guardado sem cifra: só testnet), abastece a conta com o friendbot, cria uma instância nova do contrato access-list a partir do wasm já instalado na testnet (admin = a sua conta, verificador = o que foi implantado com `ctg deploy`), envia o `set_root` inicial (16 membros públicos de TESTE) e imprime os links do stellar.expert. Rodar de novo não muda nada; apague os dois arquivos de `.dados/` para começar do zero. Enquanto `.dados/testnet-local.json` existir, o registro e a Loja Caju usam o seu contrato (`COFRAO_TESTNET_LOCAL=0` ignora o arquivo).
 
-The web flow was checked by hand only; there is no automated browser test.
+O fluxo na tela web foi conferido só à mão; não há teste automatizado no navegador.
 
-CLI alternative: `node cofre/cli.mjs` (prompts for the master password without echo; `--senha-env` reads `COFRE_SENHA`, for demos only; fictional values only; see Known risks).
+Alternativa pelo terminal: `node cofre/cli.mjs` (pede a senha mestra sem mostrar na tela; `--senha-env` lê `COFRE_SENHA`, só para demonstrações; use só valores fictícios; veja Riscos conhecidos).
 
-## What runs on Stellar (testnet)
+## O que roda na Stellar (testnet)
 
-From `deploy/testnet.json`:
+De `deploy/testnet.json`:
 
 | Item | ID / hash |
 |---|---|
-| Groth16 verifier, deployed with `ctg deploy verifier` (immutable: no admin, no upgrade) | [`CD6VCGT73NJKZAKJUEEZDVKK6J6PT4E53HAOBZOPGUMUTEBYQAP46FBQ`](https://stellar.expert/explorer/testnet/contract/CD6VCGT73NJKZAKJUEEZDVKK6J6PT4E53HAOBZOPGUMUTEBYQAP46FBQ) |
-| Cofrão access-list contract (calls that verifier) | [`CCW4RZ6ML4BUJRRYMWJ3UVKTQ72ACT3U6GEV46JO7BYR4LICLP6L465N`](https://stellar.expert/explorer/testnet/contract/CCW4RZ6ML4BUJRRYMWJ3UVKTQ72ACT3U6GEV46JO7BYR4LICLP6L465N) |
-| Access-list deploy tx | [`ae248ef2…b9736f`](https://stellar.expert/explorer/testnet/tx/ae248ef22f28ac7735cc5fca9a802a887c5753734bc47ac95c0afb3a47b9736f) |
-| `set_root` tx (initial root, 16 TEST members) | [`df5ea115…a13089`](https://stellar.expert/explorer/testnet/tx/df5ea11545d2df6787d7d4425454796fd72ed92d8a4d3b58f6f73e17f6a13089) |
-| Proof accepted / rejected (`access`) | see [Proof on-chain](#proof-on-chain-stellar-testnet) |
-| Admin (public key only) | `GC3K7SXUUUN35ACI2IW7PSBWU46SWEBD426QMPWNG66R77GV4SYMX5MM` |
+| Verificador Groth16, implantado com `ctg deploy verifier` (imutável: sem administrador e sem atualização) | [`CD6VCGT73NJKZAKJUEEZDVKK6J6PT4E53HAOBZOPGUMUTEBYQAP46FBQ`](https://stellar.expert/explorer/testnet/contract/CD6VCGT73NJKZAKJUEEZDVKK6J6PT4E53HAOBZOPGUMUTEBYQAP46FBQ) |
+| Contrato access-list do Cofrão ZK (chama esse verificador) | [`CCW4RZ6ML4BUJRRYMWJ3UVKTQ72ACT3U6GEV46JO7BYR4LICLP6L465N`](https://stellar.expert/explorer/testnet/contract/CCW4RZ6ML4BUJRRYMWJ3UVKTQ72ACT3U6GEV46JO7BYR4LICLP6L465N) |
+| Transação de implantação do access-list | [`ae248ef2…b9736f`](https://stellar.expert/explorer/testnet/tx/ae248ef22f28ac7735cc5fca9a802a887c5753734bc47ac95c0afb3a47b9736f) |
+| Transação `set_root` (raiz inicial, 16 membros de TESTE) | [`df5ea115…a13089`](https://stellar.expert/explorer/testnet/tx/df5ea11545d2df6787d7d4425454796fd72ed92d8a4d3b58f6f73e17f6a13089) |
+| Prova aceita / recusada (`access`) | veja [Prova on-chain](#prova-on-chain-testnet-da-stellar) |
+| Administrador (só a chave pública) | `GC3K7SXUUUN35ACI2IW7PSBWU46SWEBD426QMPWNG66R77GV4SYMX5MM` |
 
-What the sites do at login is **read-only**: `simulateTransaction` of `is_known_root` and `verify_proof_embedded` on the public RPC. No login creates a transaction. Real transactions are: the admin's `set_root` (each registration when `ANCORAR_STELLAR=1`) and the `access` calls of `npm run prova:onchain`.
+O que os sites fazem no login é **só leitura**: `simulateTransaction` de `is_known_root` e de `verify_proof_embedded` no RPC público. Nenhum login cria transação. As transações reais são: o `set_root` do administrador (a cada entrada na lista, quando `ANCORAR_STELLAR=1`) e as chamadas `access` do `npm run prova:onchain`.
 
-The first deployment (used for the first demo recording: access-list `CC6T6KZB…`, verifier `CCGET62Y…` published with `stellar contract deploy`) is kept under `implantacaoAnterior` in `deploy/testnet.json`; the code no longer uses it.
+A primeira implantação (usada na primeira gravação da demonstração: access-list `CC6T6KZB…`, verificador `CCGET62Y…`, publicado com `stellar contract deploy`) fica guardada em `implantacaoAnterior`, dentro de `deploy/testnet.json`; o código não a usa mais.
 
-Testnet contracts expire if nobody extends their TTL, and the ring keeps only the 6 latest roots: after 6 registrations anchored in our contract, the root of the 16 TEST members drops out. Use `npm run setup:testnet` for your own instance.
+Contratos na testnet expiram se ninguém estende o TTL (o prazo de vida do contrato), e o anel guarda só as 6 raízes mais recentes: depois de 6 entradas ancoradas no nosso contrato, a raiz dos 16 membros de TESTE sai do anel. Use `npm run setup:testnet` para ter a sua própria instância.
 
-## Status
+## Situação
 
-| Feature | Status |
+| Recurso | Situação |
 |---|---|
-| Encrypted vault, wrong password refused | done & tested (unit + e2e) |
-| Invite registration, only commitment sent, single-use invite | done & tested (e2e) |
-| ZK login, stable pseudonym per site, different across sites | done & tested (e2e; cross-site with Stellar on) |
-| Replay refused, phishing origin refused, expired challenge refused | done & tested (e2e) |
-| Unregistered identity cannot prove | done & tested (e2e) |
-| Root anchored in Cofrão access-list on testnet | done (deploy + `set_root` tx above) |
-| Verifier deployed with `ctg deploy` | done (`caatinga.artifacts.json`) |
-| Proof accepted and rejected by the contract, as real transactions | done & checked by `npm run prova:onchain` (links above) |
-| Judge path: own testnet account and contract, new member accepted by Loja Caju | done & tested on testnet with the Node client (`TESTNET_LOCAL=1 node --test --test-force-exit tests-rede/testnet-local.test.mjs`; PowerShell: `$env:TESTNET_LOCAL='1'; node --test --test-force-exit tests-rede/testnet-local.test.mjs`) and by hand in the browser from a fresh clone |
-| On-chain proof verification at login | **simulated** (`simulateTransaction`, no tx). The real transactions are a separate script, not the site login |
-| Revocation (registry policy, admin bearer token) | done & tested (e2e, Mandacaru); no on-chain revocation flow |
-| Basic per-IP rate limit, cap on pending challenges | present (CORE), not load-tested |
-| Web vault (Vite) | present; manual click-through only |
-| Véu / Nym network privacy | **optional, off by default**: the vault's public Stellar reads can go through the Nym mixnet. Checked by hand in the browser on testnet; no automated test of the live mixnet. Everything else is direct |
-| Session after login, browser extension, autofill | not done |
+| Cofre cifrado, senha errada recusada | feito e testado (unitário + e2e) |
+| Entrada com convite, só o compromisso é enviado, convite de uso único | feito e testado (e2e) |
+| Login ZK, pseudônimo estável por site e diferente entre sites | feito e testado (e2e; entre sites com a Stellar ligada) |
+| Repetição recusada, origem de phishing recusada, desafio vencido recusado | feito e testado (e2e) |
+| Identidade fora da lista não consegue provar | feito e testado (e2e) |
+| Raiz ancorada no access-list do Cofrão ZK na testnet | feito (implantação + transação `set_root` acima) |
+| Verificador implantado com `ctg deploy` | feito (`caatinga.artifacts.json`) |
+| Prova aceita e recusada pelo contrato, em transações reais | feito e conferido com `npm run prova:onchain` (links acima) |
+| Caminho do jurado: conta e contrato próprios na testnet, membro novo aceito pela Loja Caju | feito e testado na testnet com o cliente Node (`TESTNET_LOCAL=1 node --test --test-force-exit tests-rede/testnet-local.test.mjs`; PowerShell: `$env:TESTNET_LOCAL='1'; node --test --test-force-exit tests-rede/testnet-local.test.mjs`) e à mão no navegador, a partir de um clone novo |
+| Verificação on-chain da prova no login | **simulada** (`simulateTransaction`, sem transação). As transações reais são um programa separado, não o login do site |
+| Revogação (regra do registro, token de administrador) | feito e testado (e2e, Mandacaru); não há fluxo de revogação on-chain |
+| Limite básico por IP, teto de desafios pendentes | presente (núcleo), sem teste de carga |
+| Cofre web (Vite) | presente; conferido só à mão |
+| Privacidade de rede com Véu / Nym | **opcional, desligada por padrão**: as leituras públicas da Stellar feitas pelo cofre podem passar pela mixnet da Nym. Conferido à mão no navegador, na testnet; não há teste automatizado com a mixnet real. Todo o resto é direto |
+| Sessão depois do login, extensão de navegador, preenchimento automático | não feito |
 
-Measured on the last run (Windows, Node 24, 12/12): `npm test` 15/15 pass; `npm run test:transporte` 4/4 pass; `E2E_STELLAR=1 npm run test:e2e` 9/9 pass (offline: 8 pass, 1 skipped). Each login (proof + checks) took about 0.4-1.6 s in the e2e run; Caju logins with Stellar simulations ~1.5 s.
+Medido na última execução (Windows, Node 24, 12/12): `npm test` 15 de 15; `npm run test:transporte` 4 de 4; `E2E_STELLAR=1 npm run test:e2e` 9 de 9 (sem internet: 8 passam e 1 é pulado). Cada login (prova + conferências) levou de 0,4 a 1,6 s no e2e; os logins na Caju com simulações na Stellar, cerca de 1,5 s.
 
-## Nym mixnet (optional)
+## Mixnet da Nym (opcional)
 
-Before proving, the vault asks a public Stellar RPC whether the member-list root is known. Called directly, that RPC sees the user's IP at the moment of a login. With **Mixnet da Nym (SDK público)** selected, that read goes through the mixnet with `@nymproject/mix-fetch` 3.1.1, so anyone can try it from this repo while the public Nym network is available.
+Antes de gerar a prova, o cofre pergunta a um RPC público da Stellar se a raiz da lista de membros é conhecida. Chamado diretamente, esse RPC vê o IP do usuário no momento do login. Com **Mixnet da Nym (SDK público)** selecionada, essa leitura passa pela mixnet com o `@nymproject/mix-fetch` 3.1.1; assim qualquer pessoa pode testar a partir deste repositório, enquanto a rede pública da Nym estiver disponível.
 
-Measured by hand on 12/12/2026, in one browser on one network (a few runs, not a benchmark):
+Medido à mão em 12/12/2026, em um navegador e em uma rede (poucas execuções, não é um teste de desempenho):
 
-| Check | Nym public SDK | Véu |
+| Conferência | SDK público da Nym | Véu |
 |---|---|---|
-| Connect | 8 to 33 s | 8 to 11 s |
-| IP echo: a different IP from the direct one | yes | yes |
-| `is_known_root` read during a Loja Caju login | HTTP 200 in 6.5 to 8.1 s, login accepted (last 4 of 4 in a row) | HTTP 200 in 6.1 s, login accepted |
+| Conexão | 8 a 33 s | 8 a 11 s |
+| Eco de IP: um IP diferente do direto | sim | sim |
+| Leitura `is_known_root` durante um login na Loja Caju | HTTP 200 em 6,5 a 8,1 s, login aceito (as últimas 4 de 4 seguidas) | HTTP 200 em 6,1 s, login aceito |
 
-One earlier run connected but the read timed out, and the vault refused to continue. We then switched to a new Nym client identity on every page load; the 4 runs above came after that change.
+Uma execução anterior conectou, mas a leitura estourou o tempo, e o cofre se recusou a continuar. Depois disso passamos a usar uma identidade nova de cliente Nym a cada carregamento da página; as 4 execuções acima vieram depois dessa mudança.
 
-The public Nym network is outside our control. Later the same evening (23:23, Brasília time) its public API (`validator.nymtech.net`) answered 502 and the vault could not connect: the UI showed the error and fell back to Direct. If that happens to you, try again later; everything else works without it.
+A rede pública da Nym está fora do nosso controle. Mais tarde, na mesma noite (23h23, horário de Brasília), a API pública dela (`validator.nymtech.net`) respondeu 502 e o cofre não conseguiu conectar: a tela mostrou o erro e voltou para Direto. Se isso acontecer com você, tente mais tarde; todo o resto funciona sem ela.
 
-What it does **not** do:
-- It is off by default; with "Direct" the RPC sees your IP.
-- It covers only the vault's own Stellar reads (and the IP echo test). The registry and the two demo sites run on `127.0.0.1` and are always called directly. Loja Caju's server makes its own direct RPC calls; in this local demo it runs on your machine, so the RPC still sees your IP from those calls. The benefit applies when the site runs on its own server.
-- It hides the IP address from the RPC, not the content of the read. Timing and the small member list can still correlate a user. It does not make anyone anonymous.
-- If the mixnet cannot connect, the UI says so and falls back to Direct. Once connected, a failed read is not retried directly: the login fails. Until the status says `Active`, calls go direct.
+O que ela **não** faz:
+- Vem desligada por padrão; com "Direto", o RPC vê o seu IP.
+- Cobre só as leituras da Stellar feitas pelo próprio cofre (e o teste de eco de IP). O registro e os dois sites de demonstração rodam em `127.0.0.1` e são sempre chamados diretamente. O servidor da Loja Caju faz as suas próprias chamadas diretas ao RPC; nesta demonstração local ele roda no seu computador, então o RPC continua vendo o seu IP nessas chamadas. O benefício vale quando o site roda em um servidor próprio.
+- Esconde do RPC o endereço IP, não o conteúdo da leitura. O horário e a lista pequena de membros ainda podem ligar um usuário às suas ações. Ela não deixa ninguém anônimo.
+- Se a mixnet não conectar, a tela avisa e volta para Direto. Depois de conectada, uma leitura que falha não é refeita pelo caminho direto: o login falha. Até aparecer `Ativo`, as chamadas vão direto.
 
-Véu is our own closed-source SDK built on Nym. It is **not** in this repo and not required: it loads only if a developer has it installed locally.
+O Véu é o nosso SDK de código fechado, construído sobre a Nym. Ele **não** está neste repositório e não é necessário: só é carregado se um desenvolvedor o tiver instalado localmente.
 
-## Known risks and limitations (threat model summary)
+## Riscos e limites conhecidos (resumo do modelo de ameaças)
 
-Full list with file:line and fixes: [`docs/SECURITY-REVIEW.md`](docs/SECURITY-REVIEW.md). Threat model: [`docs/THREAT-MODEL.md`](docs/THREAT-MODEL.md). Feedback for the Caatinga team: [`FRICTION-LOG.md`](FRICTION-LOG.md).
+Lista completa, com arquivo:linha e correções: [`docs/SECURITY-REVIEW.md`](docs/SECURITY-REVIEW.md). Modelo de ameaças: [`docs/THREAT-MODEL.md`](docs/THREAT-MODEL.md). Retorno para a equipe do Caatinga: [`FRICTION-LOG.md`](FRICTION-LOG.md).
 
-- **TEST identities are public.** The 16 initial members use deterministic test secrets from the repo; anyone can sign in as them. They exist only to make the demo runnable.
-- Revocation works only in the local registry policy; the contract keeps the last 6 roots and has no revoke flow shown.
-- **Registry and contract admin are trusted** to decide who is on the list. Stellar makes root changes public, not trustless. Demo invite codes are public.
-- **Small anonymity set** (tree depth 5 = max 32 members). Pseudonyms are unlinkable across sites cryptographically, but IP and timing can still link them: the optional Nym path covers only the vault's Stellar reads, not calls to sites or the registry.
-- The proof is not bound to a client key: whoever submits a captured body first gets the login (mitigated only by single-use challenges and localhost).
-- Sites trust one public Stellar RPC for `is_known_root`.
-- The vault reads the access-list contract ID that the site announces in its challenge; a real deployment should pin the contract per site.
-- `npm run setup:testnet` stores a throwaway testnet key unencrypted in `.dados/`.
-- The CLI prompts for the master password without echo; `--senha-env` reads `COFRE_SENHA`, for demos only. Rate limiting is basic and untested under load.
-- Ceremony: several contributions, one operator; all contributors were run on one machine (see `ceremony/README.md`). Artifact hashes (`zk/circuit_final.zkey` `f195c2ab…44f4`, `zk/verification_key.json` `e3e62460…2477`) match the transcript; full re-verification needs the `.ptau` and `r1cs` from our earlier project.
-- No audit of circuit, contracts, vault or dependencies.
+- **As identidades de TESTE são públicas.** Os 16 membros iniciais usam segredos de teste determinísticos, que estão no repositório; qualquer pessoa pode entrar como eles. Existem só para a demonstração poder rodar.
+- A revogação funciona só na regra do registro local; o contrato guarda as 6 últimas raízes e não tem fluxo de revogação demonstrado.
+- **O registro e o administrador do contrato são de confiança** para decidir quem está na lista. A Stellar torna as mudanças de raiz públicas, mas não dispensa essa confiança. Os convites da demonstração são públicos.
+- **Conjunto de anonimato pequeno** (árvore de profundidade 5 = no máximo 32 membros). Pela criptografia, os pseudônimos não podem ser ligados entre sites, mas o IP e o horário ainda podem ligá-los: o caminho opcional pela Nym cobre só as leituras da Stellar feitas pelo cofre, não as chamadas aos sites nem ao registro.
+- A prova não é presa a uma chave do cliente: quem enviar primeiro um corpo capturado fica com o login (atenuado só pelos desafios de uso único e pelo uso em localhost).
+- Os sites confiam em um único RPC público da Stellar para o `is_known_root`.
+- O cofre lê o ID do contrato access-list que o site anuncia no desafio; uma implantação real deve fixar o contrato de cada site.
+- O `npm run setup:testnet` guarda uma chave descartável da testnet sem cifra em `.dados/`.
+- O terminal pede a senha mestra sem mostrar na tela; `--senha-env` lê `COFRE_SENHA`, só para demonstrações. O limite de requisições é básico e não foi testado sob carga.
+- Cerimônia: várias contribuições, um operador; todos os contribuidores rodaram em uma só máquina (veja `ceremony/README.md`). Os hashes dos artefatos (`zk/circuit_final.zkey` `f195c2ab…44f4`, `zk/verification_key.json` `e3e62460…2477`) batem com a transcrição; a reverificação completa precisa do `.ptau` e do `r1cs` do nosso projeto anterior.
+- Não houve auditoria do circuito, dos contratos, do cofre nem das dependências.
 
-## How Caatinga is used
+## Como o Caatinga é usado
 
-[Caatinga](https://www.npmjs.com/package/@caatinga/zk) is the organizer's toolkit (`ctg` CLI and the `@caatinga/zk` package). It is not our project.
+O [Caatinga](https://www.npmjs.com/package/@caatinga/zk) é o conjunto de ferramentas dos organizadores (o CLI `ctg` e o pacote `@caatinga/zk`). Não é o nosso projeto.
 
-| Piece | Came from the Caatinga toolkit? |
+| Peça | Veio das ferramentas do Caatinga? |
 |---|---|
-| Circuit scaffold and build (`zk/main.wasm`, zkey, verification key) | Yes, in our earlier project: `ctg zk init`, `ctg zk build --embed-vk`, then `ctg zk import-ceremony` / `ctg zk verify-ceremony`. Cofrão reuses those artifacts byte for byte (hashes in `ceremony/`); `ctg zk build` was not re-run here |
-| Groth16 verifier `CD6VCGT7…` | Yes. Source generated by the toolkit's zk-verifier scaffold in our earlier project and adapted by us to be immutable (no constructor, no admin, no upgrade). In this repo: `caatinga.config.ts`, `ctg build verifier`, then `ctg deploy verifier --network testnet`, which wrote `caatinga.artifacts.json` |
-| `ctg doctor` | Outputs in `docs/ctg/` |
-| Proof encoding for the verifier | `@caatinga/zk` 3.14.1 (third-party dependency) |
-| Cofrão access-list contract `CCW4RZ6M…` | No: plain Soroban Rust, built with `cargo` and deployed with `stellar contract deploy` |
-| Vault, per-site scope, challenge binding, registry, sites, web UI | No: written for Cofrão |
+| Estrutura e compilação do circuito (`zk/main.wasm`, zkey, chave de verificação) | Sim, no nosso projeto anterior: `ctg zk init`, `ctg zk build --embed-vk`, depois `ctg zk import-ceremony` / `ctg zk verify-ceremony`. O Cofrão ZK reaproveita esses artefatos byte a byte (hashes em `ceremony/`); o `ctg zk build` não foi rodado de novo aqui |
+| Verificador Groth16 `CD6VCGT7…` | Sim. Código gerado pelo modelo zk-verifier das ferramentas no nosso projeto anterior e adaptado por nós para ser imutável (sem construtor, sem administrador, sem atualização). Neste repositório: `caatinga.config.ts`, `ctg build verifier`, depois `ctg deploy verifier --network testnet`, que escreveu o `caatinga.artifacts.json` |
+| `ctg doctor` | Saídas em `docs/ctg/` |
+| Codificação da prova para o verificador | `@caatinga/zk` 3.14.1 (dependência de terceiros) |
+| Contrato access-list do Cofrão ZK `CCW4RZ6M…` | Não: Rust para Soroban, compilado com `cargo` e implantado com `stellar contract deploy` |
+| Cofre, escopo por site, ligação ao desafio, registro, sites, tela web | Não: escritos para o Cofrão ZK |
 
-## Reproduce
+## Reproduzir
 
 1. `npm ci`
-2. `npm test` (15 tests, offline), `npm run test:e2e` (offline; add `E2E_STELLAR=1` for the testnet steps), `npm run test:stellar` (testnet reads).
-3. `npm run demo` runs the whole flow in one command; `npm run sites` + `npm run web` for the web vault; `npm run prova:onchain` sends the accepted and rejected proofs; `npm run setup:testnet` gives you your own contract.
-4. Contract: `cargo build --release --target wasm32v1-none -p access-list`; the wasm SHA-256 should match `deploy/testnet.json`. Tests: `cargo test -p access-list --lib`.
-5. Verifier with Caatinga (needs Rust with the `wasm32v1-none` target, the stellar CLI and a funded testnet identity, e.g. `stellar keys generate me --network testnet --fund`): `npx -y -p @caatinga/cli@3.14.1 ctg doctor --network testnet --source me`, `npx -y -p @caatinga/cli@3.14.1 ctg build verifier`, `npx -y -p @caatinga/cli@3.14.1 ctg deploy verifier --network testnet --source me --force --no-generate`. The tool rewrites `caatinga.artifacts.json` with your contract ID. To use it, deploy an access-list instance that points to it and put both IDs in `deploy/testnet.json`.
-6. Artifacts: compare the SHA-256 of `zk/circuit_final.zkey` and `zk/verification_key.json` with `ceremony/`.
+2. `npm test` (15 testes, sem internet), `npm run test:e2e` (sem internet; acrescente `E2E_STELLAR=1` para os passos na testnet), `npm run test:stellar` (leituras na testnet).
+3. `npm run demo` roda o fluxo inteiro em um comando; `npm run sites` + `npm run web` sobem o cofre web; `npm run prova:onchain` envia as provas aceita e recusadas; `npm run setup:testnet` cria o seu próprio contrato.
+4. Contrato: `cargo build --release --target wasm32v1-none -p access-list`; o SHA-256 do wasm deve bater com o de `deploy/testnet.json`. Testes: `cargo test -p access-list --lib`.
+5. Verificador com o Caatinga (precisa de Rust com o alvo `wasm32v1-none`, do stellar CLI e de uma identidade com saldo na testnet, por exemplo `stellar keys generate me --network testnet --fund`): `npx -y -p @caatinga/cli@3.14.1 ctg doctor --network testnet --source me`, `npx -y -p @caatinga/cli@3.14.1 ctg build verifier`, `npx -y -p @caatinga/cli@3.14.1 ctg deploy verifier --network testnet --source me --force --no-generate`. A ferramenta reescreve o `caatinga.artifacts.json` com o ID do seu contrato. Para usá-lo, implante uma instância do access-list que aponte para ele e coloque os dois IDs em `deploy/testnet.json`.
+6. Artefatos: compare o SHA-256 de `zk/circuit_final.zkey` e de `zk/verification_key.json` com `ceremony/`.
 
-Not reproducible from this repo alone: recompiling the circuit and re-running the ceremony check (needs the `.ptau` and `r1cs` of the earlier project), and anchoring new roots in **our** contract (needs our admin key; `npm run setup:testnet` gives you your own).
+O que não dá para reproduzir só com este repositório: recompilar o circuito e refazer a conferência da cerimônia (precisa do `.ptau` e do `r1cs` do projeto anterior) e ancorar raízes novas no **nosso** contrato (precisa da nossa chave de administrador; o `npm run setup:testnet` cria o seu).
 
-## Reused vs new
+## Reaproveitado e novo
 
-Reused from our earlier testnet project, a private access list built with the Caatinga toolkit (declared): the Circom circuit (Merkle membership depth 5 + nullifier + signal, Poseidon over BLS12-381); the proving artifacts `zk/main.wasm`, `zk/circuit_final.zkey` and `zk/verification_key.json`, which were produced in that project with the Caatinga CLI (`ctg zk build`, then `ctg zk import-ceremony` of the ceremony, which had several contributions and one operator; the zkey SHA-256 is the same as in that project's `zk/.artifacts/zk/main/`); the Groth16 verifier source (redeployed for Cofrão with `ctg deploy`, new contract ID above); the access-list contract source. Third-party dependency (not ours): the npm package `@caatinga/zk` 3.14.1, used only to encode proofs for the verifier. Cofrão did not run `ctg zk init` or `ctg zk build` itself; in this repo `ctg` was used for `doctor`, `build verifier` and `deploy verifier`.
+Reaproveitado do nosso projeto anterior na testnet, uma lista de acesso privada feita com as ferramentas do Caatinga (declarado): o circuito Circom (pertencimento em árvore de Merkle de profundidade 5 + nullifier + signal, Poseidon sobre BLS12-381); os artefatos de prova `zk/main.wasm`, `zk/circuit_final.zkey` e `zk/verification_key.json`, produzidos naquele projeto com o CLI do Caatinga (`ctg zk build`, depois `ctg zk import-ceremony` da cerimônia, que teve várias contribuições e um operador; o SHA-256 do zkey é o mesmo que está em `zk/.artifacts/zk/main/` daquele projeto); o código do verificador Groth16 (implantado de novo para o Cofrão ZK com `ctg deploy`, ID novo acima); o código do contrato access-list. Dependência de terceiros (não é nossa): o pacote npm `@caatinga/zk` 3.14.1, usado só para codificar as provas para o verificador. O Cofrão ZK não rodou `ctg zk init` nem `ctg zk build`; neste repositório o `ctg` foi usado para `doctor`, `build verifier` e `deploy verifier`.
 
-New in Cofrão: the `ctg deploy` of the verifier and the on-chain accept/reject script, the judge path with a throwaway testnet account, the vault, per-origin scope and challenge binding, the registry with invites, the two demo sites and their root policies, the Cofrão access-list deployment, the transport adapters, the web vault, and the tests.
+Novo no Cofrão ZK: o `ctg deploy` do verificador e o programa que mostra a prova aceita e as recusadas on-chain, o caminho do jurado com conta descartável na testnet, o cofre, o escopo por origem e a ligação ao desafio, o registro com convites, os dois sites de demonstração e as suas regras de raiz, a implantação do access-list do Cofrão ZK, os adaptadores de transporte, o cofre web e os testes.
 
 ## Roadmap
 
@@ -299,6 +313,6 @@ Planejado, ainda não feito:
 - Revogação on-chain, prova ligada a uma chave de sessão do cliente e limite de tentativas.
 - Árvore maior (circuito novo e cerimônia com participantes externos) e revisão independente.
 
-## License
+## Licença
 
-Apache-2.0, see [LICENSE](LICENSE). `zk/contracts/verifier` is derived from Caatinga (MIT), see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+Apache-2.0, veja [LICENSE](LICENSE). O `zk/contracts/verifier` é derivado do Caatinga (MIT), veja [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
