@@ -112,3 +112,28 @@ input:not([type=radio], [type=checkbox]), select {background:var(--fundo);color:
  .nova {padding-top:4px}
  #lista-senhas button {padding-inline:6px;font-size:14px}
 }
+.faixa-versao,#mudancas {max-width:1120px;padding-inline:20px;margin:auto}
+.faixa-versao,.originais {display:flex;align-items:center;flex-wrap:wrap;gap:6px 20px;font-size:14px;font-weight:700}
+.faixa-versao {margin-bottom:12px}
+.faixa-versao a,.originais a {display:inline-flex;align-items:center;min-height:44px;gap:6px}
+#versao-enviada,.originais a {border-radius:12px;background:var(--marca-clara);padding:8px 14px;text-decoration:none}
+#versao-enviada:hover,.originais a:hover {text-decoration:underline}
+#mudancas .chapeu {margin-top:28px}
+#mudancas .sub {max-width:68ch}
+.originais {margin:22px 0}
+#historico-zk {list-style:none;padding-block:0}
+#historico-zk li {display:grid;grid-template-columns:166px 146px minmax(0,1fr) 80px;align-items:center;gap:16px;padding-block:20px;overflow-wrap:anywhere}
+#historico-zk li+li {border-top:1px solid var(--borda)}
+#historico-zk time {font-size:14px;color:var(--suave);font-variant-numeric:tabular-nums}
+#historico-zk span {justify-self:start;font-size:13px;font-weight:700;padding:5px 10px;border-radius:20px}
+#historico-zk .visual {color:var(--realce);background:var(--marca-clara)}
+#historico-zk .funcional {color:var(--ok);background:var(--ok-claro)}
+@media(max-width:820px){
+ #historico-zk li {grid-template-columns:minmax(0,1fr) auto;gap:10px}
+ #historico-zk b {grid-column:1/-1}
+ #historico-zk span {grid-row:1;grid-column:1}
+ #historico-zk code {grid-row:1;grid-column:2}
+ #historico-zk time {grid-row:3;grid-column:1/-1}
+ .faixa-versao,#mudancas {padding-inline:14px}
+ .faixa-versao {gap:0 12px}
+}
