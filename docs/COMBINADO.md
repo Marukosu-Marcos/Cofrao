@@ -1,79 +1,79 @@
 # Combinado do Cofrão
 
-**Pay for an order in parts, with no credit card, after logging in with a zero-knowledge proof.** Testnet prototype, not audited, no real funds.
+**Pague um pedido em partes, sem cartão de crédito, depois de entrar com uma prova de conhecimento zero.** Protótipo na testnet, sem auditoria, sem dinheiro de verdade.
 
-## Problem
+## Problema
 
-Many people want to buy something they cannot pay for at once and have no credit card limit for. If they pay the shop ahead in parts, the shop holds the money, and a buyer who stops halfway depends on the shop to get it back.
+Muita gente quer comprar algo que não consegue pagar de uma vez e para o qual não tem limite no cartão de crédito. Se a pessoa paga a loja adiantado, em partes, a loja fica com o dinheiro, e o comprador que para no meio do caminho depende da loja para receber de volta.
 
-Combinado ("agreed", in Portuguese) is one agreement between one buyer and one shop, kept by a contract: the buyer sets money aside in parts, and the shop is paid only when the total is complete.
+O Combinado é um acordo entre um comprador e uma loja, guardado por um contrato: o comprador separa o dinheiro em partes, e a loja só recebe quando o total se completa.
 
-## How it works
+## Como funciona
 
-1. The buyer logs in to the shop with a Cofrão proof. The shop sees a pseudonym, not a name, e-mail or password.
-2. `open`: the buyer opens an order with merchant, total and deadline.
-3. `pay`: each part goes to the contract. The part that completes the total pays the merchant in the same transaction.
-4. `refund`: if the deadline passes first, anyone can trigger the refund, and only the buyer receives it.
+1. O comprador entra na loja com uma prova do Cofrão ZK. A loja vê um pseudônimo, não um nome, e-mail ou senha.
+2. `open`: o comprador abre um pedido com lojista, total e prazo.
+3. `pay`: cada parte vai para o contrato. A parte que completa o total paga o lojista na mesma transação.
+4. `refund`: se o prazo vencer antes, qualquer pessoa pode acionar a devolução, e só o comprador a recebe.
 
-| State | Where the money is | What can happen next |
+| Estado | Onde está o dinheiro | O que pode acontecer depois |
 |---|---|---|
-| Open, 0 paid | With the buyer | `pay`, or `refund` after the deadline (returns 0) |
-| Open, partly paid | In the contract | `pay`, or `refund` after the deadline |
-| Settled | With the merchant | Nothing |
-| Refunded | Back with the buyer | Nothing |
+| Aberto, 0 pago | Com o comprador | `pay`, ou `refund` depois do prazo (devolve 0) |
+| Aberto, pago em parte | No contrato | `pay`, ou `refund` depois do prazo |
+| Quitado | Com o lojista | Nada |
+| Devolvido | De volta com o comprador | Nada |
 
-The contract has no admin, no upgrade and no fee. The asset is native XLM through its Stellar Asset Contract, set at deploy time. A stablecoin would use the same code with another asset address; we did not test that.
+O contrato não tem administrador, nem atualização, nem taxa. O ativo é o XLM nativo, por meio do Stellar Asset Contract dele, definido na hora do deploy. Uma stablecoin usaria o mesmo código com outro endereço de ativo; isso nós não testamos.
 
-This is a prepaid plan: the buyer receives the goods after the last part. It is not credit, and nobody lends money.
+Este é um plano pré-pago: o comprador recebe a mercadoria depois da última parte. Não é crédito, e ninguém empresta dinheiro.
 
-## Run it
+## Como rodar
 
 ```sh
 npx -y -p @caatinga/cli@3.14.1 ctg build carne
-npx -y -p @caatinga/cli@3.14.1 ctg deploy carne --network testnet --source <identity> --force --no-generate   # only to deploy your own copy
-npm run combinado:demo   # about 2 minutes; uses the contract in caatinga.artifacts.json; no key needed
+npx -y -p @caatinga/cli@3.14.1 ctg deploy carne --network testnet --source <identity> --force --no-generate   # só para implantar a sua própria cópia
+npm run combinado:demo   # cerca de 2 minutos; usa o contrato que está em caatinga.artifacts.json; não precisa de chave
 ```
 
-## Transactions and costs
+## Transações e custos
 
-Naming: the contract was built and deployed under the working name `carne`. Its folder, its Caatinga entry and the logs in `docs/carne/` keep that name because they record what was actually run. The logs show the demo under its earlier command, `carne:demo`.
+Sobre os nomes: o contrato foi compilado e implantado com o nome de trabalho `carne`. A pasta dele, a entrada dele no Caatinga e os logs em `docs/carne/` mantêm esse nome porque registram o que foi rodado de fato. Os logs mostram a demonstração com o comando antigo, `carne:demo`.
 
-Contract (testnet), deployed with `ctg deploy carne`: [`CBYK5RFRVXTNYPYLDHIGXROLMM3IB2JBD574DSFOBNSHQRDZPXZV224B`](https://stellar.expert/explorer/testnet/contract/CBYK5RFRVXTNYPYLDHIGXROLMM3IB2JBD574DSFOBNSHQRDZPXZV224B). Asset: native XLM through its Stellar Asset Contract `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`. Deploy log: `docs/carne/deploy-carne.txt`. Full demo output: `docs/carne/demo-output.txt`.
+Contrato (testnet), implantado com `ctg deploy carne`: [`CBYK5RFRVXTNYPYLDHIGXROLMM3IB2JBD574DSFOBNSHQRDZPXZV224B`](https://stellar.expert/explorer/testnet/contract/CBYK5RFRVXTNYPYLDHIGXROLMM3IB2JBD574DSFOBNSHQRDZPXZV224B). Ativo: XLM nativo, por meio do Stellar Asset Contract `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`. Log do deploy: `docs/carne/deploy-carne.txt`. Saída completa da demonstração: `docs/carne/demo-output.txt`.
 
-Real transactions from one run of the demo, now `npm run combinado:demo` (12/12, throwaway friendbot accounts). Fee is the `feeCharged` read back from the RPC for each transaction.
+Transações reais de uma execução da demonstração, hoje `npm run combinado:demo` (12/12, contas descartáveis do friendbot). A taxa é o `feeCharged` lido de volta do RPC para cada transação.
 
-| Step | Result | Fee charged (stroops) | Fee (XLM) | Transaction |
+| Passo | Resultado | Taxa cobrada (stroops) | Taxa (XLM) | Transação |
 |---|---|---|---|---|
-| A. `open`, 30 XLM (first call after deploy) | SUCCESS | 287630171 | 28.7630171 | [`95e32a77…`](https://stellar.expert/explorer/testnet/tx/95e32a77f07e4a1b57b138190b1831171e06228bcb3d27aab049d12aaa6ff931) |
-| A. `pay` part 1, 10 XLM | SUCCESS | 252996 | 0.0252996 | [`70518754…`](https://stellar.expert/explorer/testnet/tx/705187548bb48b070a44108227a03ba109d237495de3a24207458f1bdf245cb4) |
-| A. `pay` 25 XLM when 20 are due | refused in simulation (`Overpayment`), nothing sent | 0 | 0 | none |
-| A. `refund` before the deadline | refused in simulation, nothing sent | 0 | 0 | none |
-| A. `pay` part 2, 10 XLM | SUCCESS | 8784 | 0.0008784 | [`05a4eab0…`](https://stellar.expert/explorer/testnet/tx/05a4eab01b9650b4c6e30892dfe613b2102ec6041ea9d23eec04e9bfd82ad092) |
-| A. `pay` part 3, 10 XLM: settles and pays the merchant 30 XLM | SUCCESS | 11490 | 0.0011490 | [`46ac5605…`](https://stellar.expert/explorer/testnet/tx/46ac56054f782f1df9d5c253c669864767469182fd62d935c268d4c323f5e157) |
-| B. `open`, 30 XLM, short deadline | SUCCESS | 1957717 | 0.1957717 | [`ba979018…`](https://stellar.expert/explorer/testnet/tx/ba979018fb74e49e2fdc786af9f5ed1337e3ecc00ef6abbd77d5ae054b80f844) |
-| B. `pay` part 1, 10 XLM | SUCCESS | 8784 | 0.0008784 | [`a4617df2…`](https://stellar.expert/explorer/testnet/tx/a4617df201aed218feb2bcf817880f124a13af80a171ec5b9ee23a155b165e60) |
-| B. `pay` 20 XLM after the deadline | refused in simulation, nothing sent | 0 | 0 | none |
-| B. `refund`: 10 XLM back to the buyer | SUCCESS | 8026 | 0.0008026 | [`d56915a3…`](https://stellar.expert/explorer/testnet/tx/d56915a382884c87396460f7a1e63fca84d88bb8128d40185ae607e753c7cf8f) |
+| A. `open`, 30 XLM (primeira chamada depois do deploy) | SUCCESS | 287630171 | 28.7630171 | [`95e32a77…`](https://stellar.expert/explorer/testnet/tx/95e32a77f07e4a1b57b138190b1831171e06228bcb3d27aab049d12aaa6ff931) |
+| A. `pay` parte 1, 10 XLM | SUCCESS | 252996 | 0.0252996 | [`70518754…`](https://stellar.expert/explorer/testnet/tx/705187548bb48b070a44108227a03ba109d237495de3a24207458f1bdf245cb4) |
+| A. `pay` de 25 XLM quando faltam 20 | recusado na simulação (`Overpayment`), nada enviado | 0 | 0 | nenhuma |
+| A. `refund` antes do prazo | recusado na simulação, nada enviado | 0 | 0 | nenhuma |
+| A. `pay` parte 2, 10 XLM | SUCCESS | 8784 | 0.0008784 | [`05a4eab0…`](https://stellar.expert/explorer/testnet/tx/05a4eab01b9650b4c6e30892dfe613b2102ec6041ea9d23eec04e9bfd82ad092) |
+| A. `pay` parte 3, 10 XLM: quita e paga 30 XLM ao lojista | SUCCESS | 11490 | 0.0011490 | [`46ac5605…`](https://stellar.expert/explorer/testnet/tx/46ac56054f782f1df9d5c253c669864767469182fd62d935c268d4c323f5e157) |
+| B. `open`, 30 XLM, prazo curto | SUCCESS | 1957717 | 0.1957717 | [`ba979018…`](https://stellar.expert/explorer/testnet/tx/ba979018fb74e49e2fdc786af9f5ed1337e3ecc00ef6abbd77d5ae054b80f844) |
+| B. `pay` parte 1, 10 XLM | SUCCESS | 8784 | 0.0008784 | [`a4617df2…`](https://stellar.expert/explorer/testnet/tx/a4617df201aed218feb2bcf817880f124a13af80a171ec5b9ee23a155b165e60) |
+| B. `pay` de 20 XLM depois do prazo | recusado na simulação, nada enviado | 0 | 0 | nenhuma |
+| B. `refund`: 10 XLM de volta para o comprador | SUCCESS | 8026 | 0.0008026 | [`d56915a3…`](https://stellar.expert/explorer/testnet/tx/d56915a382884c87396460f7a1e63fca84d88bb8128d40185ae607e753c7cf8f) |
 
-Cost analysis (measured on testnet, one run; fees change with network settings):
-- A part (`pay`) or a `refund` costs about 0.0008 to 0.0011 XLM once the order exists.
-- Opening an order costs about 0.196 XLM. Our reading: most of it is storage rent, because the contract keeps the order entry alive for 150 days so the refund stays reachable.
-- The **first** call after deploy cost 28.76 XLM, and the first `pay` cost 0.025 XLM. Our reading: that call extended the life of the contract instance and code to 150 days, and that rent fell on the first buyer. A real deployment should have the operator extend the contract TTL right after deploy, so no buyer pays for it. We did not change the contract to do this.
-- `ctg estimate deploy carne --network testnet` output: inclusion fee 100 stroops, resource fee 61119 stroops, total 61219 stroops (advisory). `ctg estimate` 3.14.1 only has `deploy` and `verify`; it cannot estimate a contract call, so the costs of `open`, `pay` and `refund` above come from the real transactions, not from `ctg estimate`.
+Análise de custo (medida na testnet, uma execução; as taxas mudam com as configurações da rede):
+- Uma parte (`pay`) ou um `refund` custa cerca de 0.0008 a 0.0011 XLM depois que o pedido existe.
+- Abrir um pedido custa cerca de 0.196 XLM. Nossa leitura: a maior parte é aluguel de armazenamento, porque o contrato mantém a entrada do pedido viva por 150 dias para que a devolução continue possível.
+- A **primeira** chamada depois do deploy custou 28.76 XLM, e o primeiro `pay` custou 0.025 XLM. Nossa leitura: essa chamada estendeu a vida da instância e do código do contrato para 150 dias, e esse aluguel caiu sobre o primeiro comprador. Em uma implantação real, o operador deve estender o TTL do contrato logo depois do deploy, para que nenhum comprador pague por isso. Não mudamos o contrato para fazer isso.
+- Saída de `ctg estimate deploy carne --network testnet`: taxa de inclusão de 100 stroops, taxa de recursos de 61119 stroops, total de 61219 stroops (indicativo). O `ctg estimate` 3.14.1 só tem `deploy` e `verify`; ele não consegue estimar uma chamada de contrato, então os custos de `open`, `pay` e `refund` acima vêm das transações reais, não do `ctg estimate`.
 
-Not tested: a stablecoin or any asset other than native XLM, a merchant that cannot receive the asset, more than one run for the cost numbers, a web screen for the shop.
+Não testado: uma stablecoin ou qualquer ativo que não seja o XLM nativo, um lojista que não consiga receber o ativo, mais de uma execução para os números de custo, uma tela web para a loja.
 
 
-## Risks and compliance
+## Riscos e conformidade
 
-This is our own reading, not legal advice.
+Esta é a nossa própria leitura, não um parecer jurídico.
 
-- **Payer privacy.** The Stellar account, amounts and dates are public. The proof hides who logged in, not who paid. The shop can link the pseudonym to the account.
-- **Holding customer money.** The contract holds parts until settlement or refund. A real service in Brazil must check with a lawyer whether payment and virtual-asset rules of the Central Bank apply.
-- **Price received in advance.** Selling goods to the public with the price received in advance may need prior authorization from the Ministry of Finance in Brazil (Law 5,768/1971, art. 7, II). Here the shop is paid only when the total is complete, but we have no legal opinion that this is enough.
-- **Identification.** A shop still has its own duties, such as invoices and anti-money-laundering checks. Pseudonymous login does not remove them.
-- **Consumer rights.** The contract does not handle returns, delivery disputes or cancellation after settlement. The shop must.
-- **Early exit.** The buyer cannot cancel before the deadline; the money waits until then (90 days at most).
-- **Price.** XLM changes in value between parts. A stablecoin would reduce this and add issuer risk: issuers may freeze accounts.
-- **Wrong merchant.** The buyer signs the merchant address. A fake shop could show its own; the app must display it clearly.
-- **Contract.** Not audited. No upgrade means no rescue if there is a bug.
+- **Privacidade de quem paga.** A conta Stellar, os valores e as datas são públicos. A prova esconde quem entrou, não quem pagou. A loja consegue ligar o pseudônimo à conta.
+- **Guarda do dinheiro do cliente.** O contrato guarda as partes até a quitação ou a devolução. Um serviço real no Brasil precisa conferir com um advogado se as regras do Banco Central sobre pagamentos e ativos virtuais se aplicam.
+- **Preço recebido antecipadamente.** Vender mercadorias ao público recebendo o preço antecipadamente pode exigir autorização prévia do Ministério da Fazenda no Brasil (Lei 5.768/1971, art. 7, II). Aqui a loja só recebe quando o total se completa, mas não temos parecer jurídico de que isso basta.
+- **Identificação.** A loja continua com as próprias obrigações, como notas fiscais e controles de prevenção à lavagem de dinheiro. O login com pseudônimo não as elimina.
+- **Direitos do consumidor.** O contrato não trata de devoluções de mercadoria, disputas de entrega nem cancelamento depois da quitação. Isso cabe à loja.
+- **Saída antecipada.** O comprador não pode cancelar antes do prazo; o dinheiro espera até lá (90 dias no máximo).
+- **Preço.** O XLM muda de valor entre uma parte e outra. Uma stablecoin reduziria isso e acrescentaria o risco do emissor: emissores podem congelar contas.
+- **Lojista errado.** O comprador assina o endereço do lojista. Uma loja falsa poderia mostrar o dela; o aplicativo precisa exibir esse endereço com clareza.
+- **Contrato.** Não auditado. Sem atualização, não há resgate se houver um defeito.
