@@ -39,3 +39,8 @@ SOFTWARE.
 ## Nym (Apache-2.0)
 
 - `@nymproject/mix-fetch` 3.1.1 (and its dependency `@nymproject/mix-tunnel` 0.3.6) is used as an npm dependency, not copied into this repo. Its package metadata declares the Apache-2.0 license. Source: https://github.com/nymtech/nym
+
+## Hanken Grotesk (font)
+
+`web/fontes/hanken-grotesk-latin.woff2` is the Latin subset of Hanken Grotesk, taken from the npm package `@fontsource-variable/hanken-grotesk` 5.3.1.
+Copyright 2021 The Hanken Grotesk Project Authors (https://github.com/marcologous/hanken-grotesk). SIL Open Font License 1.1, full text in `web/fontes/OFL.txt`.
