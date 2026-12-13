@@ -14,7 +14,8 @@
     "test:stellar": "node --test --test-force-exit tests-rede/stellar.test.mjs",
     "test:e2e": "node --test --test-force-exit tests-e2e/fluxo.e2e.test.mjs",
     "setup:testnet": "node scripts/setup-testnet.mjs",
-    "prova:onchain": "node scripts/prova-onchain.mjs"
+    "prova:onchain": "node scripts/prova-onchain.mjs",
+    "carne:demo": "node scripts/carne-demo.mjs"
   },
   "dependencies": {
     "@caatinga/zk": "3.14.1",

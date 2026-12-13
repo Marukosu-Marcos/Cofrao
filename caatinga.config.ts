@@ -12,6 +12,12 @@ export default defineConfig({
       wasm: "./zk/contracts/verifier/target/wasm32v1-none/release/verifier.wasm",
       // Immutable verifier: no constructor, no admin, no upgrade. So no deployArgs.
     },
+    // Payment in parts. Constructor: the Stellar Asset Contract of testnet native XLM.
+    carne: {
+      path: "./contracts/carne",
+      wasm: "./contracts/carne/target/wasm32v1-none/release/carne.wasm",
+      deployArgs: { token: "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC" },
+    },
   },
   networks: {
     testnet: {

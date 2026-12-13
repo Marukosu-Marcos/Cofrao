@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
 members = ["contracts/access-list"]
-exclude = ["zk/contracts/verifier"]
+exclude = ["zk/contracts/verifier", "contracts/carne"]
 
 [workspace.dependencies]
 soroban-sdk = "27.0.6"
