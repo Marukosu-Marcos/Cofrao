@@ -74,7 +74,7 @@ if (process.argv.includes("--dev")) {
   const fontes = path.join(SAIDA, "fontes", tag), pacote = path.join(SAIDA, "fontes", `${tag}.tar`);
   rmSync(fontes, { recursive: true, force: true });
   mkdirSync(fontes, { recursive: true });
-  git("archive", "--format=tar", "-o", pacote, tag); // o conteudo exato da tag, sem tocar em branch nem em tag
+  git("-c", "core.autocrlf=false", "archive", "--format=tar", "-o", pacote, tag); // o conteudo exato da tag, sem tocar em branch nem em tag
   execFileSync("tar", ["-xf", path.relative(fontes, pacote), "-C", "."], { cwd: fontes });
   rmSync(pacote);
   for (const a of ACRESCIMOS) cpSync(path.join(RAIZ, a), path.join(fontes, a));
