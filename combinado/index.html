@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Combinado do Cofrão · Stellar testnet replay</title>
+<title>Combinado do Cofrão · demonstração na testnet da Stellar</title>
 <!-- Copyright 2021 The Hanken Grotesk Project Authors (https://github.com/marcologous/hanken-grotesk) HankenGrotesk-Italic[wght].ttf: Copyright 2021 The Hanken Grotesk Project Authors (https://github.com/marcologous/hanken-grotesk)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -172,12 +172,12 @@ footer p{max-width:745px}
         <path d="M67 11H43C24.2 11 10 25.2 10 44V56C10 74.8 24.2 89 43 89H67C71 89 74 86 74 82V76C74 72 71 69 67 69H43C35.8 69 30 63.2 30 56V44C30 36.8 35.8 31 43 31H67C71 31 74 28 74 24V18C74 14 71 11 67 11Z"/>
         <path d="M61 41H81C87.1 41 92 45 92 50C92 55 87.1 59 81 59H61C56 59 52 55 52 50C52 45 56 41 61 41Z"/>
       </svg>Cofrão</div>
-<span class="tag">Stellar testnet · No real funds</span>
+<span class="tag">Testnet da Stellar · Sem dinheiro de verdade</span>
 </header>
 <div class="hero">
-<div class="eyebrow">Recorded testnet run</div>
+<div class="eyebrow">Pedidos gravados na testnet</div>
 <h1>Combinado do Cofrão</h1>
-<p>Pay in parts without a credit card. The contract holds each payment and pays the shop once you reach the full amount.</p>
+<p>Pague em partes, sem cartão de crédito. O contrato guarda cada pagamento e paga a loja quando você completa o valor.</p>
 <svg class="art" viewBox="0 0 240 174" aria-hidden="true">
 <defs>
 <g id="coin" stroke="#90370f" stroke-width="2"><path fill="#ec8a26" d="M-25 0v7a25 10 0 0 0 50 0V0"/><ellipse rx="25" ry="10" fill="#fde68a"/><ellipse rx="16" ry="6" fill="#ffbf4e" stroke-width="1"/></g>
@@ -201,36 +201,36 @@ footer p{max-width:745px}
 <path stroke="#be3d18" stroke-width="3" stroke-linecap="round" d="M25 54v16m-8-8h16m188 51v12m-6-6h12"/>
 </svg>
 </div>
-<nav aria-label="Recorded orders">
-<button aria-pressed="true">A · Shop paid</button><button aria-pressed="false">B · Buyer refunded</button>
+<nav aria-label="Pedidos gravados">
+<button aria-pressed="true">A · Loja paga</button><button aria-pressed="false">B · Comprador reembolsado</button>
 </nav>
 <div class="grid">
 <article>
 <div aria-live="polite">
 <div class="row"><h2 id="title"></h2><span id="status"></span></div>
-<div class="amount"><b id="paid"></b><span> / 30 XLM paid</span></div>
-<div class="track" role="progressbar" aria-label="Amount paid in XLM" aria-valuemin="0" aria-valuemax="30"><div id="fill"></div></div>
+<div class="amount"><b id="paid"></b><span> / 30 XLM pagos</span></div>
+<div class="track" role="progressbar" aria-label="Valor pago em XLM" aria-valuemin="0" aria-valuemax="30"><div id="fill"></div></div>
 <small id="caption"></small>
 <div id="detail"><strong id="location"></strong><p id="description"></p></div>
 </div>
-<div class="row controls"><button class="back">← Back</button><button id="next"></button></div>
+<div class="row controls"><button class="back">← Voltar</button><button id="next"></button></div>
 </article>
 <aside>
-<div class="row"><h2>Transaction history</h2><small>Stellar Expert</small></div>
+<div class="row"><h2>Histórico de transações</h2><small>Stellar Expert</small></div>
 <ol></ol>
 <p class="note" id="note"></p>
 </aside>
 </div>
 <div class="proof"><svg width="24" height="26" style="flex:none" viewBox="0 0 24 26" fill="none" stroke="#0f6b50" stroke-width="2"><path d="M12 2L2 6v6q0 7 10 12 10-5 10-12V6Z"/><path d="M7 12l3 3 7-7"/></svg>
-<p><b>Zero-knowledge sign-in accepted.</b> The shop verified the proof and saw the alias <code>151710630488…</code>. Accounts, amounts and dates are public on Stellar.</p></div>
-<footer><p>Read-only replay with fixed test data. No live sign-in or payments. Only the buyer signs the order. The buyer has up to 90 days to pay. No early cancellation. Unaudited prototype.</p>
-<a href="https://stellar.expert/explorer/testnet/contract/CBYK5RFRVXTNYPYLDHIGXROLMM3IB2JBD574DSFOBNSHQRDZPXZV224B" target="_blank" rel="noopener noreferrer">View contract ↗</a></footer>
+<p><b>Entrada com prova de conhecimento zero aceita.</b> A loja conferiu a prova e viu só o apelido <code>151710630488…</code>. Contas, valores e datas são públicos na Stellar.</p></div>
+<footer><p>Reprodução só para leitura, com dados de teste fixos. Sem entrada nem pagamento ao vivo. Só o comprador assina o pedido. O prazo para pagar é de até 90 dias. Não há cancelamento antecipado. Protótipo sem auditoria.</p>
+<a href="https://stellar.expert/explorer/testnet/contract/CBYK5RFRVXTNYPYLDHIGXROLMM3IB2JBD574DSFOBNSHQRDZPXZV224B" target="_blank" rel="noopener noreferrer">Ver contrato ↗</a></footer>
 </main>
 <script>
 const hashes = [["95e32a77f07e4a1b57b138190b1831171e06228bcb3d27aab049d12aaa6ff931","705187548bb48b070a44108227a03ba109d237495de3a24207458f1bdf245cb4","05a4eab01b9650b4c6e30892dfe613b2102ec6041ea9d23eec04e9bfd82ad092","46ac56054f782f1df9d5c253c669864767469182fd62d935c268d4c323f5e157"],["ba979018fb74e49e2fdc786af9f5ed1337e3ecc00ef6abbd77d5ae054b80f844","a4617df201aed218feb2bcf817880f124a13af80a171ec5b9ee23a155b165e60","d56915a382884c87396460f7a1e63fca84d88bb8128d40185ae607e753c7cf8f"]];
 const select = s => document.querySelector(s);
 const tabs = [...document.querySelectorAll('nav button')];
-const labels = [['Order opened','Part 1 · 10 XLM','Part 2 · 10 XLM','Part 3 · 10 XLM'],['Order opened','Part 1 · 10 XLM','Buyer refunded']];
+const labels = [['Pedido aberto','Parte 1 · 10 XLM','Parte 2 · 10 XLM','Parte 3 · 10 XLM'],['Pedido aberto','Parte 1 · 10 XLM','Comprador reembolsado']];
 let order, step;
 function showOrder(index){
   order=index;
@@ -238,34 +238,34 @@ function showOrder(index){
   select('ol').replaceChildren(...labels[order].map((label,i)=>{
     const li=document.createElement('li');
     const hash=hashes[order][i];
-    li.innerHTML='<button><span class="num">'+(i+1)+'</span>'+label+'</button><a target="_blank" rel="noopener noreferrer" href="https://stellar.expert/explorer/testnet/tx/'+hash+'" aria-label="View '+label+' on Stellar Expert">'+hash.slice(0,8)+' ↗</a>';
+    li.innerHTML='<button><span class="num">'+(i+1)+'</span>'+label+'</button><a target="_blank" rel="noopener noreferrer" href="https://stellar.expert/explorer/testnet/tx/'+hash+'" aria-label="Ver '+label+' no Stellar Expert">'+hash.slice(0,8)+' ↗</a>';
     li.firstChild.onclick=()=>render(i);
     return li;
   }));
-  select('#note').textContent=order?'After the deadline, the contract rejected a 20 XLM payment in simulation. No transaction was sent.':'With 20 XLM due, the contract rejected a 25 XLM payment and an early refund in simulation. Neither was sent.';
+  select('#note').textContent=order?'Depois do prazo, o contrato recusou um pagamento de 20 XLM em simulação. Nenhuma transação foi enviada.':'Com 20 XLM a pagar, o contrato recusou um pagamento de 25 XLM e um reembolso antes do prazo, em simulação. Nada disso foi enviado.';
   render(0);
 }
 function render(i){
   step=i;
   const end=i===labels[order].length-1;
   const paid=order && end?10:i*10;
-  select('#title').textContent=order?'Order B':'Order A';
-  select('#status').textContent=end?(order?'Refunded':'Settled'):'Open';
+  select('#title').textContent=order?'Pedido B':'Pedido A';
+  select('#status').textContent=end?(order?'Reembolsado':'Concluído'):'Aberto';
   select('#status').classList.toggle('closed',end);
   select('#paid').textContent=paid;
   select('.track').setAttribute('aria-valuenow',paid);
   select('#fill').style.width=paid/30*100+'%';
   select('#fill').style.background=end?'var(--green)':'var(--orange)';
-  select('#caption').textContent=end?'Order closed · 0 XLM held by contract':(30-paid)+' XLM left to pay';
+  select('#caption').textContent=end?'Pedido encerrado · 0 XLM no contrato':'Faltam '+(30-paid)+' XLM';
   const [heading,body]=end?(order?
-    ['10 XLM returned to the buyer','The deadline passed with 20 XLM unpaid. Anyone can trigger the refund. Only the buyer receives it.']:
-    ['30 XLM paid to the shop','The last 10 XLM completed the order. The contract transferred all 30 XLM to the shop in the same transaction.']):
-    i?[paid+' XLM held by the contract',order?'The buyer paid one part. If the deadline passes before the rest is paid, the buyer can get this part back.':'The shop has received 0 XLM so far. The buyer can pay up to '+(30-paid)+' XLM before the deadline.']:
-    ['Order opened by the buyer','The buyer chose the shop, a total of 30 XLM and '+(order?'a short deadline for this refund demo.':'a deadline. The money is still with the buyer.')];
+    ['10 XLM devolvidos ao comprador','O prazo acabou com 20 XLM em aberto. Qualquer pessoa pode acionar o reembolso. Só o comprador recebe.']:
+    ['30 XLM pagos à loja','Os últimos 10 XLM completaram o pedido. O contrato passou os 30 XLM para a loja na mesma transação.']):
+    i?[paid+' XLM guardados no contrato',order?'O comprador pagou uma parte. Se o prazo acabar antes do resto, ele pode receber essa parte de volta.':'A loja recebeu 0 XLM até agora. O comprador pode pagar até '+(30-paid)+' XLM antes do prazo.']:
+    ['Pedido aberto pelo comprador','O comprador escolheu a loja, o total de 30 XLM e '+(order?'um prazo curto para demonstrar o reembolso.':'um prazo. O dinheiro ainda está com o comprador.')];
   select('#location').textContent=heading;
   select('#description').textContent=body;
   select('.back').disabled=i===0;
-  select('#next').textContent=end?'Replay order ↻':order&&i?'Show refund →':i===2?'Show final payment →':'Show part '+(i+1)+' →';
+  select('#next').textContent=end?'Rever pedido ↻':order&&i?'Mostrar reembolso →':i===2?'Mostrar último pagamento →':'Mostrar parte '+(i+1)+' →';
   [...select('ol').children].forEach((li,j)=>{
     li.className=j===i?'current':j<i?'past':'';
     li.firstChild.setAttribute('aria-current',j===i?'step':'false');
