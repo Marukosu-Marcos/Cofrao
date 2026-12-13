@@ -1,0 +1,62 @@
+:root {
+  --marca:#1454d9; --marca-forte:#104ccc; --marca-escura:#093894; --marca-clara:#eaf1ff;
+  --tinta:#101d36; --suave:#465775; --fundo:#f4f7fd; --card:white; --borda:#d7e0ef; --campo:#8091ad;
+  --realce:#134fc7; --base:#e6edf9; --raio:22px; --raio-p:12px;
+}
+:root[data-tema=escuro] {
+  color-scheme:dark; --fundo:#090f1d; --card:#131e33; --tinta:#f4f8ff; --suave:#b5c4dc;
+  --borda:#324159; --campo:#7285a6; --marca:#81b1ff; --realce:#91baff; --marca-forte:#235de0;
+  --marca-escura:#194ab5; --marca-clara:#1c3255; --base:#1b2a43;
+  --ok:#73e7b6; --ok-claro:#10392f; --erro:#ffa5b3; --erro-claro:#492339;
+  --aviso:#e1d6ff; --aviso-claro:#332952;
+}
+body { background:var(--fundo); color:var(--tinta); min-height:100vh }
+.zk-alerta,.aviso {margin:0;text-align:center;background:#0d2b61;color:white;font:600 14px/1.4 "Hanken Grotesk",sans-serif;padding:7px 12px;text-wrap:balance}
+.zk-head {display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1120px;margin:auto;min-height:86px;padding:12px 20px;box-sizing:border-box;border:0}
+.zk-head .marca,.zk-head .brand,.zk-head h1 {color:var(--realce);font-size:25px;letter-spacing:-1px;font-weight:800;white-space:nowrap}
+.zk-head .brand svg,.zk-head .simbolo {fill:var(--marca);width:32px;height:32px}
+.zk-head .cofrao-abas {margin:0;max-width:510px;width:54%;background:var(--base);border-radius:16px}
+.zk-head .cofrao-abas a {color:var(--suave);font-size:15px;min-height:44px}
+.zk-head .cofrao-abas a:hover {background:var(--card);color:var(--tinta)}
+.zk-head .cofrao-abas a[aria-current] {background:var(--marca-forte);color:white;box-shadow:0 3px 8px #102e5721}
+.zk-acoes {display:flex;align-items:center;gap:8px}
+.zk-tema {display:grid;place-items:center;width:44px;height:44px;min-height:44px;border-radius:50%;background:var(--card);color:var(--tinta);border:1px solid var(--borda);padding:0;cursor:pointer}
+.zk-tema:hover {background:var(--base);color:var(--realce)}
+.zk-tema svg {width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.zk-tema .sol,[data-tema=escuro] .lua {display:none}
+[data-tema=escuro] .sol {display:block}
+.card,article,aside {box-shadow:0 12px 40px #102c5410}
+@media(max-width:939px){
+ .zk-head {flex-wrap:wrap;padding:12px 16px;gap:10px}
+ .zk-head .cofrao-abas {order:3;width:100%;max-width:none}
+ .zk-head .cofrao-abas a {font-size:14px;min-height:48px}
+ .zk-head #trancar {padding:6px 10px;font-size:14px}
+}
+@media(max-width:460px){
+ .zk-head .marca,.zk-head .brand,.zk-head h1 {font-size:21px;gap:6px}
+ .zk-head .brand svg,.zk-head .simbolo {width:25px;height:25px}
+ .zk-head #trancar .i {display:none}
+ .zk-head .cofrao-abas svg {display:none}
+ .zk-head .cofrao-abas a {padding-inline:3px}
+}
+.entrada {padding-top:16px;align-items:center}
+.apresentacao {gap:18px}
+.apresentacao .chamada {font-size:clamp(34px,3.8vw,55px);letter-spacing:-.05em;font-weight:780;line-height:1.02}
+.chamada span {display:block;color:var(--realce)}
+.zk-foto {width:100%;display:block;aspect-ratio:2/1;object-fit:cover;border-radius:24px}
+.apresentacao .sub {font-size:18px;line-height:1.43}
+.pontos .i, #fluxo li.agora .tempo, a {color:var(--realce)}
+input:not([type=radio], [type=checkbox]), select {background:var(--fundo);color:var(--tinta)}
+[data-tema=escuro] :focus-visible {outline-color:var(--realce)}
+[data-tema=escuro] .selo.ok,[data-tema=escuro] .selo.erro,[data-tema=escuro] #fluxo li.feito .bola,[data-tema=escuro] .passos li.feito .num {color:#07101e}
+@media(min-width:940px){.entrada {gap:4%;grid-template-columns:1.12fr 1fr}}
+@media(max-width:939px){
+ .entrada{max-width:620px;margin:auto;gap:18px}
+ .apresentacao{display:contents}
+ .apresentacao .chamada{grid-row:1}
+ .zk-foto{grid-row:2;max-height:230px}
+ .apresentacao .sub{grid-row:3;font-size:16px}
+ .pontos{grid-row:5}
+ .entrada .card{grid-row:4}
+}
+@media(max-width:360px){.zk-head #trancar{font-size:13px;padding-inline:5px}.zk-acoes{gap:4px}.zk-head{padding-inline:10px;gap:6px}}
