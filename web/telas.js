@@ -1,4 +1,5 @@
-const backupDisponivel = Object.keys(import.meta.glob("./backup.js", { eager: true })).length > 0;
+const modulos = import.meta.glob("./backup.js", { eager: true });
+const backupDisponivel = Boolean(modulos["./backup.js"]);
 const el = id => document.getElementById(id);
 const menu = document.querySelector(".interno");
 let anterior = "cadeado";
