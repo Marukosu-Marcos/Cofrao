@@ -152,7 +152,7 @@ Testnet contracts expire if nobody extends their TTL, and the ring keeps only th
 | Root anchored in Cofrão access-list on testnet | done (deploy + `set_root` tx above) |
 | Verifier deployed with `ctg deploy` | done (`caatinga.artifacts.json`) |
 | Proof accepted and rejected by the contract, as real transactions | done & checked by `npm run prova:onchain` (links above) |
-| Judge path: own testnet account and contract, new member accepted by Loja Caju | done & tested on testnet with the Node client (`TESTNET_LOCAL=1 node --test --test-force-exit tests-rede/testnet-local.test.mjs`) |
+| Judge path: own testnet account and contract, new member accepted by Loja Caju | done & tested on testnet with the Node client (`TESTNET_LOCAL=1 node --test --test-force-exit tests-rede/testnet-local.test.mjs`) and by hand in the browser from a fresh clone |
 | On-chain proof verification at login | **simulated** (`simulateTransaction`, no tx). The real transactions are a separate script, not the site login |
 | Revocation (registry policy, admin bearer token) | done & tested (e2e, Mandacaru); no on-chain revocation flow |
 | Basic per-IP rate limit, cap on pending challenges | present (CORE), not load-tested |
