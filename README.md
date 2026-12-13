@@ -10,7 +10,7 @@ You need Node.js 22 or newer (`node -v`), npm and internet access. No Stellar ac
 
 | # | Command | What you should see |
 |---|---|---|
-| 1 | `npm ci` | Installs dependencies, no errors |
+| 1 | `npm ci` | Installs dependencies (npm audit warnings are expected) |
 | 2 | `npm test` | `pass 15`, `fail 0` (offline) |
 | 3 | `npm run prova:onchain` | Four stellar.expert links: case 1 `SUCCESS`, cases 2 and 3 `FAILED (contract error #5)`, case 4 `FAILED (contract error #4)`. These are real testnet transactions paid by a throwaway account created by the script |
 | 4 | `npm run setup:testnet` | Creates your own throwaway testnet account and your own access-list contract; ends with `is_known_root = true` and the links |
@@ -25,7 +25,7 @@ If something goes wrong:
 - **Port already in use (`EADDRINUSE`)**: another program is using 4100, 4101, 4102 or 4199. Close it and run the command again.
 - **The page shows "Unlock your vault" instead of "Create"**: this browser has a vault from an earlier run. Click **Delete local vault** (it only removes the local test vault).
 - **Join or Loja Caju is refused after you restarted `npm run sites`**: the registry starts again from the 16 test members, so click **Delete local vault**, create the vault again and join with `CONVITE-DEMO-1` (invites reset on restart).
-- **Steps 3 or 4 fail with a network or friendbot error**: Stellar testnet or its faucet is unavailable. Wait a minute and run the command again; both are safe to repeat. Steps 1 and 2 and `npm run demo` do not need the network.
+- **Steps 3 or 4 fail with a network or friendbot error**: Stellar testnet or its faucet is unavailable. Wait a minute and run the command again; both are safe to repeat. After `npm ci`, `npm test` and `npm run test:e2e` work offline; `npm run demo` needs the Stellar testnet RPC.
 - **Start over**: stop both terminals, delete the `.dados` folder, and repeat from step 4.
 
 Details of each step are in [How to run](#how-to-run).
@@ -229,7 +229,7 @@ Full list with file:line and fixes: [`docs/SECURITY-REVIEW.md`](docs/SECURITY-RE
 2. `npm test` (15 tests, offline), `npm run test:e2e` (offline; add `E2E_STELLAR=1` for the testnet steps), `npm run test:stellar` (testnet reads).
 3. `npm run demo` runs the whole flow in one command; `npm run sites` + `npm run web` for the web vault; `npm run prova:onchain` sends the accepted and rejected proofs; `npm run setup:testnet` gives you your own contract.
 4. Contract: `cargo build --release --target wasm32v1-none -p access-list`; the wasm SHA-256 should match `deploy/testnet.json`. Tests: `cargo test -p access-list --lib`.
-5. Verifier with Caatinga (needs Rust with the `wasm32v1-none` target, the stellar CLI and a funded testnet identity, e.g. `stellar keys generate me --network testnet --fund`): `npx ctg doctor --network testnet --source me`, `npx ctg build verifier`, `npx ctg deploy verifier --network testnet --source me --force --no-generate`. The tool rewrites `caatinga.artifacts.json` with your contract ID. To use it, deploy an access-list instance that points to it and put both IDs in `deploy/testnet.json`.
+5. Verifier with Caatinga (needs Rust with the `wasm32v1-none` target, the stellar CLI and a funded testnet identity, e.g. `stellar keys generate me --network testnet --fund`): `npx -y -p @caatinga/cli@3.14.1 ctg doctor --network testnet --source me`, `npx -y -p @caatinga/cli@3.14.1 ctg build verifier`, `npx -y -p @caatinga/cli@3.14.1 ctg deploy verifier --network testnet --source me --force --no-generate`. The tool rewrites `caatinga.artifacts.json` with your contract ID. To use it, deploy an access-list instance that points to it and put both IDs in `deploy/testnet.json`.
 6. Artifacts: compare the SHA-256 of `zk/circuit_final.zkey` and `zk/verification_key.json` with `ceremony/`.
 
 Not reproducible from this repo alone: recompiling the circuit and re-running the ceremony check (needs the `.ptau` and `r1cs` of the earlier project), and anchoring new roots in **our** contract (needs our admin key; `npm run setup:testnet` gives you your own).
