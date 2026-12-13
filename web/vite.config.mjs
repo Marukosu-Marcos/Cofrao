@@ -3,6 +3,7 @@
 //  - '@veu/core' (SDK fechado) e OPCIONAL: so resolve se instalado localmente (npm link) ou se a variavel
 //    VEU_CORE_DIR apontar para a pasta do pacote, FORA deste repositorio. Sem ele, vira um modulo vazio
 //    e o seletor mostra "not installed". O build nunca falha por falta do Véu.
+import { historico } from "./historico.mjs";
 import { defineConfig } from "vite";
 import { createReadStream, readFileSync, existsSync } from "node:fs";
 import path from "node:path";
@@ -85,6 +86,7 @@ function paginaCombinado() {
 
 export default defineConfig({
   root: AQUI,
+  define: { __HISTORICO_ZK__: JSON.stringify(historico(RAIZ)) },
   plugins: [veuOpcional(), soNode(), artefatosZk(), paginaCombinado()],
   server: { fs: { allow: [RAIZ] } },
   optimizeDeps: { exclude: ["@nymproject/mix-fetch", "@nymproject/mix-tunnel", "@veu/core"] },

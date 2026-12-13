@@ -21,7 +21,7 @@
     <symbol id="i-repetir" viewBox="0 0 24 24"><path d="M19 12a7 7 0 11-2.05-4.95L19 9M19 4v5h-5"/></symbol>
   </svg>
 
-  <p class="aviso">Protótipo · só dados de teste · não guarde senhas reais</p>
+  <p class="aviso">Protótipo sem auditoria · Use apenas dados fictícios e senhas de teste</p>
 
   <header class="topo zk-head">
     <div class="marca">
@@ -48,9 +48,69 @@
 </button></div></header>
 
 
+
+  <div class="faixa-versao">
+    <a id="versao-enviada" href="https://github.com/Marukosu-Marcos/Cofrao/tree/submission-zk" target="_blank" rel="noopener noreferrer">Voltar à versão enviada <span aria-hidden="true">↗</span></a>
+    <a id="abrir-historico" href="#mudancas">O que mudou depois da entrega</a>
+  </div>
+  <section id="mudancas" class="nova" aria-labelledby="titulo-mudancas" hidden>
+    <a href="#cofre">← Voltar ao Cofrão ZK</a>
+    <p class="chapeu">Caatinga Bounties</p>
+    <h2 id="titulo-mudancas" tabindex="-1">O que mudou depois da entrega</h2>
+    <p class="lembrete"><b>Feito depois da entrega, não faz parte do envio.</b></p>
+    <p class="sub">Compare esta versão com o código enviado aos jurados. Cada registro mostra a hora de Brasília e o identificador da alteração no Git.</p>
+    <div class="originais">
+      <a href="https://github.com/Marukosu-Marcos/Cofrao/tree/submission-zk" target="_blank" rel="noopener noreferrer">Cofre enviado ↗</a>
+      <a href="https://github.com/Marukosu-Marcos/Cofrao/tree/submission-payments" target="_blank" rel="noopener noreferrer">Combinado enviado ↗</a>
+    </div>
+    <ol id="historico-zk" class="card"></ol>
+  </section>
   <main>
+    <section id="guia" class="nova" hidden>
+      <div class="boas">
+        <div><p class="chapeu">Primeiros passos</p>
+          <h2 tabindex="-1">Uma senha para o cofre.<br>Uma prova para cada entrada.</h2>
+          <p>O Cofrão ZK guarda suas senhas neste navegador. Nos sites integrados, você entra sem enviar a senha.</p>
+          <div class="botoes"><button data-ir="cadeado" id="comecar">Criar meu cofre</button>
+          <button class="secundario" data-ir="copia">Restaurar uma cópia</button></div>
+        </div>
+        <img src="./cofre.webp" alt="" width="1254" height="624">
+      </div>
+      <ol class="roteiro">
+        <li class="card"><b>01</b><h3>Crie o cofre</h3><p>Escolha uma senha mestra. Ela abre o cofre local e não pode ser recuperada se você a esquecer.</p></li>
+        <li class="card"><b>02</b><h3>Entre com uma prova</h3><p>O cofre prova que você está na lista do site. A cada entrada, ele gera uma prova nova. Uma cópia da anterior é recusada.</p></li>
+        <li class="card"><b>03</b><h3>Volte à mesma conta</h3><p>Cada site vê um apelido diferente, o pseudônimo. Volte com o mesmo cofre e o site reconhecerá o mesmo apelido.</p></li>
+      </ol>
+    </section>
+    <nav class="interno" aria-label="Meu cofre" hidden>
+      <button data-ir="provas">Entrar com prova</button>
+      <button data-ir="senhas">Minhas senhas</button>
+      <button data-ir="copia">Cópia de segurança</button>
+    </nav>
+    <section id="copia" class="nova" hidden>
+      <p class="chapeu">Arquivo protegido</p>
+      <h2 tabindex="-1">Cópia de segurança</h2>
+      <p class="sub">Leve a mesma identidade e as senhas guardadas para outro navegador.</p>
+      <div class="lembrete"><b>A senha mestra não pode ser recuperada.</b> Sem ela, nem a cópia abre o cofre.</div>
+      <div class="dupla">
+        <section class="card"><h3>Salvar uma cópia</h3>
+          <p>Baixe o arquivo cifrado e guarde-o em um lugar seguro. Faça outra cópia sempre que atualizar o cofre.</p>
+          <button id="exportar-cofre" type="button">Baixar arquivo cifrado</button>
+          <p id="sem-exportar" class="pequeno">Abra o cofre para baixar uma cópia.</p>
+        </section>
+        <section class="card"><h3>Restaurar em outro navegador</h3>
+          <p>Escolha o arquivo da cópia e use a mesma senha mestra. Se já existir um cofre, salve uma cópia dele antes de substituí-lo.</p>
+          <label id="escolher-arquivo">Arquivo da cópia
+            <input type="file" id="importar-cofre" accept=".json,application/json">
+          </label>
+          <p id="sem-importar" class="pequeno">Para restaurar, tranque o cofre e escolha “Restaurar uma cópia”.</p>
+        </section>
+      </div>
+      <p id="msg-backup" class="msg" role="status"></p>
+      <button id="voltar-copia" class="secundario" data-ir="cadeado">Voltar</button>
+    </section>
     <!-- 1. Criar / desbloquear -->
-    <section id="tela-cadeado" class="entrada">
+    <section id="tela-cadeado" class="entrada" hidden>
       <div class="apresentacao">
         <p class="chamada">Sua senha fica aqui.<span>O site recebe a prova.</span></p>
         <p class="sub">Nos sites integrados, o Cofrão ZK usa uma prova de conhecimento zero para confirmar que você faz parte da lista.</p>
@@ -64,6 +124,7 @@
 
       <div class="card">
         <h2 id="titulo-cadeado">Crie o seu cofre</h2>
+        <p class="pequeno" id="orientacao"></p>
         <form id="form-cadeado" autocomplete="off">
           <div class="campo">
             <label for="senha">Senha mestra</label>
@@ -85,7 +146,8 @@
           <button id="botao-cadeado" type="submit" class="largo">Criar cofre</button>
           <p id="msg-cadeado" class="msg" role="status"></p>
         </form>
-        <p class="pequeno rodape-card">O cofre fica cifrado (scrypt + AES-256-GCM) e guardado só neste navegador. <button id="apagar" type="button" class="link">Apagar cofre local</button></p>
+        <div class="atalhos"><button type="button" data-ir="guia">Primeiros passos</button><button type="button" data-ir="copia">Restaurar uma cópia</button></div>
+        <p class="pequeno rodape-card">O cofre fica cifrado neste navegador. <button id="apagar" type="button" class="link">Apagar cofre local</button></p>
       </div>
     </section>
 
@@ -93,6 +155,7 @@
     <section id="tela-cofre" hidden>
       <h2 id="titulo-cofre" class="so-leitor" tabindex="-1">O seu cofre está aberto</h2>
 
+      <div id="provas">
       <ol id="passos" class="passos">
         <li data-passo="1"><span class="num"></span><span>Criar identidade</span></li>
         <li data-passo="2"><span class="num"></span><span>Entrar em uma lista</span></li>
@@ -174,8 +237,8 @@
 
           <div class="replay">
             <div>
-              <h4>Tente trapacear</h4>
-              <p class="pequeno" id="dica-replay">Entre em um site e envie a mesma prova de novo. O desafio é de uso único, então o site tem que recusar.</p>
+              <h4>Prova repetida ou nova entrada?</h4>
+              <p class="pequeno" id="dica-replay">O site recusa uma cópia da prova. Para voltar à mesma conta, abra o mesmo cofre com sua senha mestra e entre no site novamente. O cofre gera uma prova nova e mantém o pseudônimo daquele site.</p>
             </div>
             <button id="replay" type="button" class="secundario" disabled><svg class="i" aria-hidden="true"><use href="#i-repetir"/></svg><span id="rotulo-replay">Repetir a última prova</span></button>
             <div id="resultado-replay" aria-live="polite"></div>
@@ -185,20 +248,6 @@
 
       <section class="extras" aria-label="Mais">
         <h3 class="rotulo">Mais neste cofre</h3>
-
-        <details>
-          <summary><svg class="i" aria-hidden="true"><use href="#i-seta"/></svg><span><b>Senhas comuns</b><small>Para sites sem login por prova</small></span></summary>
-          <div class="dentro">
-            <p class="pequeno">Para sites que ainda pedem senha, o cofre guarda a senha cifrada. Use só senhas inventadas.</p>
-            <form id="form-senha" class="tres" autocomplete="off">
-              <div class="campo"><label for="s-site">Site</label><input id="s-site" placeholder="site.exemplo" required></div>
-              <div class="campo"><label for="s-usuario">Usuário</label><input id="s-usuario" required></div>
-              <div class="campo"><label for="s-senha">Senha</label><input id="s-senha" type="password" required autocomplete="new-password"></div>
-              <button type="submit">Adicionar</button>
-            </form>
-            <ul id="lista-senhas"></ul>
-          </div>
-        </details>
 
         <details>
           <summary><svg class="i" aria-hidden="true"><use href="#i-seta"/></svg><span><b>Registro de rede</b><small><span id="conta-log">0</span> chamadas nesta sessão</small></span></summary>
@@ -212,10 +261,31 @@
           </div>
         </details>
       </section>
+      </div>
+      <section class="nova" id="senhas" hidden>
+        <p class="chapeu">Gerenciador de senhas</p>
+        <h2 tabindex="-1">Minhas senhas</h2>
+        <p class="sub">Para sites que usam senha. Neste protótipo, guarde apenas dados fictícios.</p>
+        <div class="dupla colecao">
+          <section class="card"><h3>Senhas guardadas</h3>
+            <ul id="lista-senhas"></ul>
+            <p id="aviso-senhas" class="msg" role="status"></p>
+          </section>
+          <section class="card"><h3>Adicionar senha</h3>
+            <form id="form-senha" class="tres" autocomplete="off">
+              <div class="campo"><label for="s-site">Site</label><input id="s-site" placeholder="site.exemplo" required></div>
+              <div class="campo"><label for="s-usuario">Usuário</label><input id="s-usuario" required></div>
+              <div class="campo"><label for="s-senha">Senha</label><input id="s-senha" type="password" required autocomplete="new-password"></div>
+              <button type="submit">Adicionar</button>
+            </form>
+          </section>
+        </div>
+      </section>
     </section>
   </main>
 
   <footer>Código aberto · Provas ZK: Groth16 (BLS12-381) com snarkjs no navegador · Testnet da Stellar (leitura e simulação; o registro pode ancorar raízes) · Rede: direta por padrão. Opcional: as leituras públicas da Stellar feitas pelo cofre podem passar pela mixnet da Nym.</footer>
   <script type="module" src="./main.js"></script>
+  <script type="module" src="./mudancas.js"></script>
 </body>
 </html>

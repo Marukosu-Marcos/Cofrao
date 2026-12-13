@@ -1,3 +1,4 @@
+import { navegar, prepararEntrada } from "./telas.js";
 // Cofrão web: interface do cofre. A cripto, a identidade, a prova e as leituras da Stellar vem do nucleo (lib/).
 // Aqui so ha tela, armazenamento no localStorage e a escolha do transporte de rede.
 import { Cofre, armazemLocalStorage } from "../lib/cofre.mjs";
@@ -118,7 +119,7 @@ function telaCadeado() {
   $("senha").autocomplete = existe ? "current-password" : "new-password";
   $("senha").value = $("senha2").value = "";
   mostrarSenha(false);
-  $("senha").focus();
+  prepararEntrada(existe);
 }
 
 function mostrarSenha(sim) { $("ver-senha").checked = sim; $("senha").type = $("senha2").type = sim ? "text" : "password"; }
@@ -188,6 +189,7 @@ function telaCofre() {
     : "Identidade aleatória criada neste navegador.";
   desenharPassos();
   desenharSenhas();
+  navegar("provas");
   mostrarAncoragem();
 }
 
@@ -279,7 +281,7 @@ function mostrarResultado(alvo, { res, msProva, raizVault, transporteStellar, er
   if (!res.ok && res.detalhe) tecnico.push(["Detalhe do site", esc(res.detalhe)]);
   tecnico.push(["Chamadas ao site", "diretas (127.0.0.1)"]);
   const meio = res.ok
-    ? `<div class="nome"><p class="rotulo">O seu pseudônimo aqui</p><code>${esc(res.conta.slice(0, 16))}…</code><p class="pequeno">${res.novaConta ? "Conta nova" : `De volta, ${esc(res.entradas)} entradas`}</p></div>`
+    ? `<div class="nome"><p class="rotulo">O seu pseudônimo aqui</p><code>${esc(res.conta.slice(0, 16))}…</code><p class="pequeno">${res.novaConta ? "Conta nova" : `De volta à mesma conta · ${esc(res.entradas)} entradas. A prova é nova e o pseudônimo continua o mesmo.`}</p></div>`
     : `<p class="erro">${esc(motivoNaTela(res))}</p>`;
   alvo.innerHTML = `<div class="veredito">${selo(res.ok, res.ok ? "ACEITO" : "RECUSADO")}${meio}${checagens.length ? `<ul class="checagens">${checagens.join("")}</ul>` : ""}
     <details class="tecnico"><summary>Detalhes técnicos</summary><dl>${tecnico.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl></details></div>`;
@@ -477,14 +479,44 @@ function desenharSenhas() {
     ver.onclick = () => { const v = ver.textContent === "Mostrar"; span.textContent = v ? `${s.site} · ${s.usuario} · ${s.senha}` : mascarada; ver.textContent = v ? "Ocultar" : "Mostrar"; ver.setAttribute("aria-label", `${ver.textContent} a senha de ${s.site}`); };
     const copiar = botao("Copiar", "Copiar");
     copiar.onclick = async () => { try { await navigator.clipboard.writeText(s.senha); copiar.textContent = "Copiado"; } catch { copiar.textContent = "Falhou"; } setTimeout(() => (copiar.textContent = "Copiar"), 1500); };
-    li.append(span, ver, copiar);
+    const apagar = botao("Apagar", "Apagar");
+    apagar.className = "link";
+    apagar.onclick = async () => {
+      const dono = cofre;
+      const indice = dono.dados.senhas.indexOf(s);
+      if (indice < 0 || !confirm("Apagar a senha de " + s.site + " deste cofre?")) return;
+      dono.dados.senhas.splice(indice, 1);
+      try {
+        await dono.salvar();
+        if (cofre === dono) {
+          desenharSenhas();
+          msg($("aviso-senhas"), "Senha apagada.", "ok");
+        }
+      } catch {
+        dono.dados.senhas.splice(indice, 0, s);
+        if (cofre === dono) msg($("aviso-senhas"), "Não foi possível apagar a senha.", "erro");
+      }
+    };
+    li.append(span, ver, copiar, apagar);
     ul.append(li);
   });
 }
 
 $("form-senha").onsubmit = async (e) => {
   e.preventDefault();
-  await cofre.guardarSenha({ site: $("s-site").value.trim(), usuario: $("s-usuario").value.trim(), senha: $("s-senha").value });
+  const dono = cofre;
+  const site = $("s-site").value.trim(), usuario = $("s-usuario").value.trim();
+  if (!site || !usuario) return msg($("aviso-senhas"), "Preencha o site e o usuário.", "erro");
+  const indice = dono.dados.senhas.length;
+  try {
+    await dono.guardarSenha({ site, usuario, senha: $("s-senha").value });
+  } catch {
+    dono.dados.senhas.splice(indice, 1);
+    if (cofre === dono) msg($("aviso-senhas"), "Não foi possível guardar a senha.", "erro");
+    return;
+  }
+  if (cofre !== dono) return;
+  msg($("aviso-senhas"), "Senha guardada.", "ok");
   $("s-site").value = $("s-usuario").value = $("s-senha").value = "";
   desenharSenhas();
   $("s-site").focus();
