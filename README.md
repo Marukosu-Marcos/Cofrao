@@ -19,7 +19,7 @@ Real transactions, not simulations. They call `access()` on the Cofrão access-l
 
 | Requirement (ZK & Privacy track) | Where |
 |---|---|
-| Caatinga ZK flow (`ctg zk init`, `ctg zk build`) or a justified alternative | Done in our earlier project; Cofrão reuses the artifacts byte for byte. See [How Caatinga is used](#how-caatinga-is-used) |
+| Caatinga ZK flow (`ctg zk init`, `ctg zk build`) or a justified alternative | Run in our earlier project, not in this repo. Justification: Cofrão uses the same circuit, and rebuilding it would replace the proving key that came out of the ceremony. We reuse the artifacts byte for byte (hashes in `ceremony/`) and used `ctg build` and `ctg deploy` here. See [How Caatinga is used](#how-caatinga-is-used) |
 | Original circuit | `zk/circuits/main.circom` (Merkle membership + nullifier + signal). Reused from our earlier project, declared in [Reused vs new](#reused-vs-new) |
 | Verifier deployed on testnet with Caatinga | `ctg deploy verifier`: [`CD6VCGT73NJKZAKJUEEZDVKK6J6PT4E53HAOBZOPGUMUTEBYQAP46FBQ`](https://stellar.expert/explorer/testnet/contract/CD6VCGT73NJKZAKJUEEZDVKK6J6PT4E53HAOBZOPGUMUTEBYQAP46FBQ); `caatinga.config.ts`, `caatinga.artifacts.json` (written by the tool), log in `docs/ctg/deploy-verifier.txt` |
 | Valid proof accepted and invalid proof rejected on-chain | Table above; `npm run prova:onchain`; hashes in `deploy/testnet.json` |

@@ -24,4 +24,4 @@ This is feedback for the Caatinga team. Items marked **verified** were checked i
 
 ## What worked well
 - `buildVerifyProofBindingArgs` from `@caatinga/zk/browser` converts the snarkjs proof to the verifier's byte format; we only wrap the result in ScVals.
-- Reusing the immutable verifier meant no new verifier deploy. The ceremony hashes could be checked directly against the files in the repo.
+- Reusing the immutable verifier source meant no new verifier code: we only redeployed it with `ctg deploy`. The ceremony hashes could be checked directly against the files in the repo.

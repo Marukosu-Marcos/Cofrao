@@ -69,7 +69,7 @@ Para conferir os beacons:
   - fase 1: `https://horizon-testnet.stellar.org/ledgers/6147810`, `closed_at` 20:45:00Z, hash `215377f9…5f9d`;
   - fase 2: `https://horizon-testnet.stellar.org/ledgers/6147918`, `closed_at` 20:54:00Z, hash `b5124736…74e3`.
 - Confira que cada ledger é o primeiro com `closed_at` ≥ o horário anunciado em `ANUNCIO-BEACON.md`. A ledger anterior de cada uma (6147809 e 6147917) fechou 5 s antes.
-- A ordem entre o commit de cada anúncio e esse horário só pode ser conferida no projeto anterior: este repositório tem um único commit, posterior à cerimônia, e o `git log` daqui não mostra isso.
+- A ordem entre o commit de cada anúncio e esse horário só pode ser conferida no projeto anterior: este repositório só tem commits posteriores à cerimônia, e o `git log` daqui não mostra isso.
 
 Para conferir o verifier on-chain: o wasm do verifier v3 (`stellar contract fetch --id <verifier v3>`, ID em `deploy/testnet.json`) deve ter o sha256 listado em `DEPLOY.md`. A VK embutida em `zk/contracts/verifier/src/vk.rs` é a de `verification_key.json`.
 

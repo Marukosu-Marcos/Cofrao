@@ -8,8 +8,17 @@ Cofrão is a hackathon prototype with fictional data. It has had no audit. This 
 - Two demo sites on localhost:
   - **Loja Caju** accepts only roots anchored in the Cofrão access-list on Stellar testnet (`CCW4RZ6M…`, or the judge's own instance after `npm run setup:testnet`). It also *simulates* the Groth16 verifier (`CD6VCGT7…`, source from our earlier project, generated with the Caatinga toolkit and deployed with `ctg deploy`).
   - **Clube Mandacaru** accepts the registry's roots and verifies proofs locally.
-- No login creates a Stellar transaction. The only real transactions were the admin's deploy and `set_root` (`deploy/testnet.json`).
+- No login creates a Stellar transaction. Real transactions are the deploys, the admin's `set_root`, and the `access()` calls sent separately by `npm run prova:onchain` (one valid proof accepted; two invalid proofs and one replay rejected). Hashes in `deploy/testnet.json`.
 - All network traffic is direct. Véu/Nym is an adapter interface only, not integrated.
+
+## 0.1 What the proof guarantees
+If the Groth16 setup is sound (assumption 3) and the verifier accepts, then whoever made the proof knew:
+- a secret and trapdoor whose commitment is a leaf of the Merkle tree with the given public root;
+- the same secret from which the public nullifier (the per-site pseudonym) is derived for the given `event_id` (the site scope).
+
+The proof is also bound to the given `signal` (the challenge): changing any public input makes it invalid. It does not reveal the secret, the trapdoor or which leaf was used.
+
+It does **not** guarantee who the person is, that the sender is the one who generated the proof, that the list is honest, that the root is current, or network anonymity. The site or the contract must check the root, scope, challenge and nullifier. See sections 3 to 6.
 
 ## 1. Assets
 - Vault master password and the identity secret/trapdoor inside the vault.
