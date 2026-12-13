@@ -1,77 +1,77 @@
-# Threat model: Cofrão (prototype)
+# Modelo de ameaças: Cofrão ZK (protótipo)
 
-Cofrão is a hackathon prototype with fictional data. It has had no audit. This file summarises [`SECURITY-REVIEW.md`](SECURITY-REVIEW.md), which has file:line references and fixes.
+O Cofrão ZK é um protótipo de hackathon com dados fictícios. Não passou por auditoria. Este arquivo resume o [`SECURITY-REVIEW.md`](SECURITY-REVIEW.md), que traz referências de arquivo:linha e as correções.
 
-## 0. What is actually demonstrated
-- Local vault (Node file or browser localStorage), encrypted with scrypt (N=2^16) + AES-256-GCM.
-- Registry with single-use invites on `127.0.0.1:4100`. It keeps commitments only, and the admin can revoke with a bearer token.
-- Two demo sites on localhost:
-  - **Loja Caju** accepts only roots anchored in the Cofrão access-list on Stellar testnet (`CCW4RZ6M…`, or the judge's own instance after `npm run setup:testnet`). It also *simulates* the Groth16 verifier (`CD6VCGT7…`, source from our earlier project, generated with the Caatinga toolkit and deployed with `ctg deploy`).
-  - **Clube Mandacaru** accepts the registry's roots and verifies proofs locally.
-- No login creates a Stellar transaction. Real transactions are the deploys, the admin's `set_root`, and the `access()` calls sent separately by `npm run prova:onchain` (one valid proof accepted; two invalid proofs and one replay rejected). Hashes in `deploy/testnet.json`.
-- Network traffic is direct by default. Optionally, the vault's public Stellar reads go through the Nym mixnet (public SDK) or Véu; checked by hand only. Registry and site calls are always direct.
+## 0. O que é demonstrado de verdade
+- Cofre local (arquivo no Node ou localStorage no navegador), cifrado com scrypt (N=2^16) + AES-256-GCM.
+- Registro com convites de uso único em `127.0.0.1:4100`. Ele guarda só compromissos, e o administrador pode revogar com um token de portador (bearer).
+- Dois sites de demonstração em localhost:
+  - A **Loja Caju** aceita só raízes ancoradas na access-list do Cofrão ZK na testnet da Stellar (`CCW4RZ6M…`, ou a instância do próprio jurado depois de `npm run setup:testnet`). Ela também *simula* o verificador Groth16 (`CD6VCGT7…`, código-fonte do nosso projeto anterior, gerado com o toolkit Caatinga e implantado com `ctg deploy`).
+  - O **Clube Mandacaru** aceita as raízes do registro e verifica as provas localmente.
+- Nenhum login cria transação na Stellar. As transações reais são os deploys, o `set_root` do administrador e as chamadas `access()` enviadas à parte por `npm run prova:onchain` (uma prova válida aceita; duas provas inválidas e uma repetição recusadas). Os hashes estão em `deploy/testnet.json`.
+- O tráfego de rede é direto por padrão. Como opção, as leituras públicas da Stellar feitas pelo cofre passam pela mixnet da Nym (SDK público) ou pelo Véu; isso foi conferido só à mão. As chamadas ao registro e aos sites são sempre diretas.
 
-## 0.1 What the proof guarantees
-If the Groth16 setup is sound (assumption 3) and the verifier accepts, then whoever made the proof knew:
-- a secret and trapdoor whose commitment is a leaf of the Merkle tree with the given public root;
-- the same secret from which the public nullifier (the per-site pseudonym) is derived for the given `event_id` (the site scope).
+## 0.1 O que a prova garante
+Se o setup do Groth16 é sólido (premissa 3) e o verificador aceita, então quem fez a prova conhecia:
+- um segredo e um trapdoor cujo compromisso é uma folha da árvore de Merkle com a raiz pública informada;
+- o mesmo segredo do qual sai o nullifier público (o pseudônimo por site) para o `event_id` informado (o escopo do site).
 
-The proof is also bound to the given `signal` (the challenge): changing any public input makes it invalid. It does not reveal the secret, the trapdoor or which leaf was used.
+A prova também fica presa ao `signal` informado (o desafio): mudar qualquer entrada pública a invalida. Ela não revela o segredo, o trapdoor nem qual folha foi usada.
 
-It does **not** guarantee who the person is, that the sender is the one who generated the proof, that the list is honest, that the root is current, or network anonymity. The site or the contract must check the root, scope, challenge and nullifier. See sections 3 to 6.
+Ela **não** garante quem é a pessoa, que quem envia é quem gerou a prova, que a lista é honesta, que a raiz é a atual, nem anonimato na rede. O site ou o contrato precisa conferir a raiz, o escopo, o desafio e o nullifier. Veja as seções 3 a 6.
 
-## 1. Assets
-- Vault master password and the identity secret/trapdoor inside the vault.
-- Ordinary site passwords stored in the vault (fictional).
-- Unlinkability of one person's pseudonyms across sites.
-- Integrity of the member list: who may prove membership.
-- Login integrity: a proof answers exactly one challenge of one origin.
+## 1. Ativos
+- A senha mestra do cofre e o segredo/trapdoor da identidade guardados dentro do cofre.
+- As senhas comuns de sites guardadas no cofre (fictícias).
+- A impossibilidade de ligar os pseudônimos de uma mesma pessoa entre sites.
+- A integridade da lista de membros: quem pode provar que faz parte.
+- A integridade do login: uma prova responde a exatamente um desafio de uma origem.
 
-## 2. Actors
-- **User / vault holder.**
-- **Registry operator and contract admin.** Decides membership, revokes, calls `set_root`. Trusted.
-- **Integrated site.** Honest-but-curious: it wants to link users. It may also be malicious, for example relaying challenges.
-- **Phishing site.** A different origin that relays a real site's challenge.
-- **Network observer.** On the demo this is localhost plain HTTP; in a deployment it would be the ISP or Wi-Fi.
-- **Public Stellar RPC operator.**
-- **Ceremony participants.**
-- **Anyone who reads the repo.** Knows the TEST secrets and the demo invite codes.
+## 2. Atores
+- **Usuário / dono do cofre.**
+- **Operador do registro e administrador do contrato.** Decide quem é membro, revoga, chama `set_root`. É confiável.
+- **Site integrado.** Honesto, mas curioso: quer ligar os usuários entre si. Também pode ser malicioso, por exemplo repassando desafios.
+- **Site de phishing.** Uma origem diferente que repassa o desafio de um site real.
+- **Observador da rede.** Na demonstração é HTTP sem criptografia em localhost; em uma implantação seria o provedor de internet ou o Wi-Fi.
+- **Operador do RPC público da Stellar.**
+- **Participantes da cerimônia.**
+- **Qualquer pessoa que leia o repositório.** Conhece os segredos de TESTE e os códigos de convite da demonstração.
 
-## 3. Trust assumptions
-1. The registry admin is honest about membership. Stellar makes root changes public and timestamped, not trustless.
-2. Sites trust **one** public RPC (`soroban-testnet.stellar.org`) for `is_known_root` and the simulation result.
-3. Groth16 soundness depends on the setup ceremony of our earlier project (several contributions, one operator; not run by the Caatinga team). All contributors (AI agents) ran on **one machine under one operator**. Hashes match the transcript, but "at least one honest participant" is a declaration, not something we can prove.
-4. The 16 initial members are **TEST identities whose secrets are in the repo** (`lib/tree.mjs`). Anyone can prove as them, and anyone can compute their pseudonyms on every site. The initial anchored root contains exactly these 16 members; later roots add demo registrations.
-5. The user's device and browser are not compromised.
+## 3. Premissas de confiança
+1. O administrador do registro é honesto sobre quem é membro. A Stellar torna as mudanças de raiz públicas e datadas, mas não dispensa a confiança.
+2. Os sites confiam em **um** RPC público (`soroban-testnet.stellar.org`) para o `is_known_root` e para o resultado da simulação.
+3. A solidez do Groth16 depende da cerimônia de setup do nosso projeto anterior (várias contribuições, um operador; não foi conduzida pela equipe do Caatinga). Todos os contribuintes (agentes de IA) rodaram em **uma máquina, sob um operador**. Os hashes batem com a transcrição, mas "pelo menos um participante honesto" é uma declaração, não algo que possamos provar.
+4. Os 16 membros iniciais são **identidades de TESTE cujos segredos estão no repositório** (`lib/tree.mjs`). Qualquer pessoa pode provar como eles, e qualquer pessoa pode calcular os pseudônimos deles em todos os sites. A raiz inicial ancorada contém exatamente esses 16 membros; as raízes seguintes acrescentam os cadastros da demonstração.
+5. O aparelho e o navegador do usuário não estão comprometidos.
 
-## 4. Threats and mitigations per component
+## 4. Ameaças e mitigações por componente
 
-| Component | Threat | Mitigation in code | Gap |
+| Componente | Ameaça | Mitigação no código | Lacuna |
 |---|---|---|---|
-| Vault | Offline guessing of the master password | scrypt N=2^16, r=8, p=1; minimum 12 characters | N below current guidance (2^17); AAD does not cover the header |
-| Vault | Leak of the password through the process | CLI prompts for the master password without echo | `--senha-env` reads `COFRE_SENHA` from the environment (demos only) |
-| Vault | Tampering with the vault file | GCM tag; the error does not say whether the password was wrong or the file was altered | none |
-| Registry | Invite abuse / Sybil | single-use invites, list capped at 32, per-IP limit | invite codes are public in the repo; the operator can add any leaf |
-| Registry | Revoked member keeps access | leaf set to 0; older roots dropped from the accepted set (e2e tested) | applies to the registry policy only |
-| Sites | Replay | challenge is single-use, deleted before any `await`; TTL 120 s | none |
-| Sites | Phishing / cross-site reuse | scope and signal derived from the origin the vault opened; site checks both | in the browser, the "opened origin" comes from the web app, not from an extension |
-| Sites | Captured proof submitted first by someone else | none | proof is not bound to a client key or session |
-| Sites | DoS | per-IP limiter, cap on pending challenges, 64 KB body limit | not load-tested; each login triggers RPC calls |
-| Sites | Activity tracking | logs keep only an 8-hex pseudonym prefix | `/estado` publishes the timeline |
-| Circuit | Forged proof | Groth16 with ceremony artifacts (hashes verified) | ceremony caveat (assumption 3) |
-| Circuit | Field alias (x vs x+r) | sites require 4 inputs `< r`; contract rejects non-canonical inputs | none |
-| Contract | Unknown root accepted | `is_known_root` over a ring of the 6 latest roots; only the admin can `set_root` | no revoke; an old root stays valid until 6 newer roots push it out |
-| Network | IP/timing links pseudonyms; RPC sees who checks which root | optional Nym mixnet for the vault's RPC reads (hides the IP from the RPC) | off by default; registry and sites see the IP; timing and the content of the read stay visible |
+| Cofre | Adivinhação offline da senha mestra | scrypt N=2^16, r=8, p=1; mínimo de 12 caracteres | N abaixo da recomendação atual (2^17); o AAD não cobre o cabeçalho |
+| Cofre | Vazamento da senha pelo processo | a CLI pede a senha mestra sem eco | `--senha-env` lê `COFRE_SENHA` do ambiente (só para demonstrações) |
+| Cofre | Adulteração do arquivo do cofre | tag do GCM; o erro não diz se a senha estava errada ou se o arquivo foi alterado | nenhuma |
+| Registro | Abuso de convites / Sybil | convites de uso único, lista limitada a 32, limite por IP | os códigos de convite são públicos no repositório; o operador pode acrescentar qualquer folha |
+| Registro | Membro revogado continua com acesso | folha definida como 0; raízes antigas retiradas do conjunto aceito (testado em e2e) | vale só para a política do registro |
+| Sites | Repetição (replay) | o desafio é de uso único, apagado antes de qualquer `await`; TTL de 120 s | nenhuma |
+| Sites | Phishing / reuso entre sites | escopo e signal saem da origem que o cofre abriu; o site confere os dois | no navegador, a "origem aberta" vem do aplicativo web, não de uma extensão |
+| Sites | Prova capturada e enviada antes por outra pessoa | nenhuma | a prova não fica presa a uma chave do cliente nem a uma sessão |
+| Sites | DoS | limitador por IP, teto de desafios pendentes, limite de 64 KB no corpo | sem teste de carga; cada login dispara chamadas ao RPC |
+| Sites | Rastreamento de atividade | os logs guardam só um prefixo de 8 hex do pseudônimo | `/estado` publica a linha do tempo |
+| Circuito | Prova forjada | Groth16 com os artefatos da cerimônia (hashes conferidos) | ressalva da cerimônia (premissa 3) |
+| Circuito | Alias de campo (x vs x+r) | os sites exigem 4 entradas `< r`; o contrato recusa entradas não canônicas | nenhuma |
+| Contrato | Raiz desconhecida aceita | `is_known_root` sobre um anel das 6 raízes mais recentes; só o administrador pode chamar `set_root` | sem revogação; uma raiz antiga continua válida até que 6 raízes mais novas a empurrem para fora |
+| Rede | IP e horário ligam pseudônimos; o RPC vê quem confere qual raiz | mixnet da Nym, opcional, para as leituras de RPC do cofre (esconde o IP do RPC) | desligada por padrão; o registro e os sites veem o IP; o horário e o conteúdo da leitura continuam visíveis |
 
-## 5. What is NOT protected
-- Anonymity against network observers, the RPC or the registry (timing, IP).
-- Logins as TEST members. These prove nothing about who the person is.
-- A compromised device, a lost master password (no recovery), or session theft (no session is created after login).
-- Soundness if every ceremony participant colluded or kept their entropy.
-- Availability of the testnet or the public RPC.
+## 5. O que NÃO está protegido
+- Anonimato diante de observadores da rede, do RPC ou do registro (horário, IP).
+- Logins como membros de TESTE. Eles não provam nada sobre quem é a pessoa.
+- Um aparelho comprometido, uma senha mestra perdida (não há recuperação) ou roubo de sessão (nenhuma sessão é criada depois do login).
+- A solidez, se todos os participantes da cerimônia tiverem combinado entre si ou guardado a própria entropia.
+- A disponibilidade da testnet ou do RPC público.
 
-## 6. Residual risks
-- The anonymity set is at most 32 members, and in the demo it is effectively only the real members (1-3).
-- A user who is in a TEST-only anchored list on Caju has no privacy at all.
-- The circuit, the contracts, the vault and the dependencies have not been audited.
-- Some dependency versions use caret ranges; `npm ci` with the lockfile mitigates this.
+## 6. Riscos residuais
+- O conjunto de anonimato tem no máximo 32 membros, e na demonstração ele é, na prática, só o dos membros reais (1-3).
+- Um usuário que está em uma lista ancorada só com membros de TESTE na Caju não tem privacidade nenhuma.
+- O circuito, os contratos, o cofre e as dependências não foram auditados.
+- Algumas versões de dependências usam faixas com circunflexo (caret); `npm ci` com o lockfile reduz esse risco.
