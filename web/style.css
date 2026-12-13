@@ -248,3 +248,46 @@ footer { color: var(--suave); font-size: .8125rem; padding-block: 2.5rem; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before { transition: none !important; animation: none !important; }
 }
+
+/* Abas: Gerenciador de senhas | Combinado (iguais nas duas telas) */
+.cofrao-abas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 4px;
+  box-sizing: border-box;
+  width: min(100%, 32rem);
+  margin: 16px auto 8px;
+  padding: 4px;
+  background: #e8e6dd;
+  border-radius: 15px;
+}
+.cofrao-abas a {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  min-height: 46px;
+  box-sizing: border-box;
+  border-radius: 11px;
+  font: 700 16px/1.2 "Hanken Grotesk", system-ui, sans-serif;
+  text-align: center;
+  text-decoration: none;
+  color: #37413c;
+  text-wrap: balance;
+}
+.cofrao-abas svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.cofrao-abas a:hover { background: #fffaf5; color: #95300d; }
+.cofrao-abas a[aria-current="page"] { color: white; background: #b73712; box-shadow: 0 2px 4px #6322092b; }
+.cofrao-abas a:focus-visible { outline: 3px solid #165f92; outline-offset: 2px; }
+@media (max-width: 560px) {
+  .cofrao-abas { width: calc(100vw - 40px); max-width: 32rem; }
+  .cofrao-abas a { font-size: 14px; min-height: 50px; gap: 5px; padding-inline: 4px; }
+  .cofrao-abas svg { width: 18px; height: 18px; }
+}
+@media (max-width: 349px) {
+  .cofrao-abas svg { display: none; }
+}
+@media (forced-colors: active) {
+  .cofrao-abas a[aria-current="page"] { outline: 2px solid; text-decoration: underline; }
+}

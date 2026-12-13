@@ -64,9 +64,28 @@ function soNode() {
   };
 }
 
+// Tela do Combinado (arquivo unico, sem dependencias) servida no mesmo endereco do cofre: /combinado.html
+function paginaCombinado() {
+  const ARQ = path.join(RAIZ, "combinado", "index.html");
+  return {
+    name: "cofrao-pagina-combinado",
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const rota = req.url?.split("?")[0];
+        if (rota !== "/combinado.html" && rota !== "/combinado") return next();
+        res.setHeader("content-type", "text/html; charset=utf-8");
+        createReadStream(ARQ).pipe(res);
+      });
+    },
+    generateBundle() {
+      this.emitFile({ type: "asset", fileName: "combinado.html", source: readFileSync(ARQ) });
+    },
+  };
+}
+
 export default defineConfig({
   root: AQUI,
-  plugins: [veuOpcional(), soNode(), artefatosZk()],
+  plugins: [veuOpcional(), soNode(), artefatosZk(), paginaCombinado()],
   server: { fs: { allow: [RAIZ] } },
   optimizeDeps: { exclude: ["@nymproject/mix-fetch", "@nymproject/mix-tunnel", "@veu/core"] },
   build: { outDir: path.join(AQUI, "dist"), emptyOutDir: true, target: "esnext", chunkSizeWarningLimit: 30000 },

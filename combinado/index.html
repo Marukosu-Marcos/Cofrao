@@ -165,6 +165,48 @@ footer p{max-width:745px}
   .controls{gap:6px}.controls button{padding-inline:6px}
   footer a{padding:10px 0}
 }
+/* Abas: Gerenciador de senhas | Combinado (iguais nas duas telas) */
+.cofrao-abas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 4px;
+  box-sizing: border-box;
+  width: min(100%, 32rem);
+  margin: 16px auto 8px;
+  padding: 4px;
+  background: #e8e6dd;
+  border-radius: 15px;
+}
+.cofrao-abas a {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  min-height: 46px;
+  box-sizing: border-box;
+  border-radius: 11px;
+  font: 700 16px/1.2 "Hanken Grotesk", system-ui, sans-serif;
+  text-align: center;
+  text-decoration: none;
+  color: #37413c;
+  text-wrap: balance;
+}
+.cofrao-abas svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.cofrao-abas a:hover { background: #fffaf5; color: #95300d; }
+.cofrao-abas a[aria-current="page"] { color: white; background: #b73712; box-shadow: 0 2px 4px #6322092b; }
+.cofrao-abas a:focus-visible { outline: 3px solid #165f92; outline-offset: 2px; }
+@media (max-width: 560px) {
+  .cofrao-abas { width: calc(100vw - 40px); max-width: 32rem; }
+  .cofrao-abas a { font-size: 14px; min-height: 50px; gap: 5px; padding-inline: 4px; }
+  .cofrao-abas svg { width: 18px; height: 18px; }
+}
+@media (max-width: 349px) {
+  .cofrao-abas svg { display: none; }
+}
+@media (forced-colors: active) {
+  .cofrao-abas a[aria-current="page"] { outline: 2px solid; text-decoration: underline; }
+}
 </style>
 <main>
 <header>
@@ -174,6 +216,16 @@ footer p{max-width:745px}
       </svg>Cofrão</div>
 <span class="tag">Testnet da Stellar · Sem dinheiro de verdade</span>
 </header>
+<div class="cofrao-abas" role="navigation" aria-label="Áreas do Cofrão">
+  <a href="/">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>
+    Gerenciador de senhas
+  </a>
+  <a href="/combinado.html" aria-current="page">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 1.5-2L17 2v6"/><path d="M21 12h-4a2.5 2.5 0 0 0 0 5h4"/></svg>
+    Combinado
+  </a>
+</div>
 <div class="hero">
 <div class="eyebrow">Pedidos gravados na testnet</div>
 <h1>Combinado do Cofrão</h1>
