@@ -47,19 +47,19 @@ async function lerJson(req, limite = 64 * 1024) {
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-const MOTIVOS = { desafio: "challenge unknown or already used", expirado: "challenge expired", formato: "invalid format", escopo: "proof made for another site", signal: "proof does not answer this challenge", raiz: "list root not accepted", prova: "invalid proof", stellar_indisponivel: "Stellar testnet unavailable" };
+const MOTIVOS = { desafio: "desafio desconhecido ou já usado", expirado: "desafio vencido", formato: "formato inválido", escopo: "prova feita para outro site", signal: "a prova não responde a este desafio", raiz: "raiz da lista não aceita", prova: "prova inválida", stellar_indisponivel: "testnet da Stellar indisponível" };
 
 function paginaDoSite(site) {
   const linhas = site.eventos.slice(-12).reverse().map((e) =>
-    `<tr><td>${new Date(e.em).toLocaleTimeString("en-GB")}</td><td class="${e.ok ? "ok" : "nao"}">${e.ok ? "signed in" : "refused"}</td><td>${e.ok ? `<code>${esc(e.conta)}…</code>${e.novaConta ? " (new account)" : ""}` : esc(MOTIVOS[e.motivo] ?? e.motivo)}</td></tr>`).join("");
-  const politica = site.politicaRaiz === "stellar" ? "list anchored on Stellar testnet + on-chain verifier (simulation)" : "local registry list, proof verified on the server (no blockchain)";
-  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(site.nome)} (test site)</title>
+    `<tr><td>${new Date(e.em).toLocaleTimeString("pt-BR")}</td><td class="${e.ok ? "ok" : "nao"}">${e.ok ? "entrou" : "recusado"}</td><td>${e.ok ? `<code>${esc(e.conta)}…</code>${e.novaConta ? " (conta nova)" : ""}` : esc(MOTIVOS[e.motivo] ?? e.motivo)}</td></tr>`).join("");
+  const politica = site.politicaRaiz === "stellar" ? "lista ancorada na testnet da Stellar + verificador da rede (simulação)" : "lista do registro local, prova verificada no servidor (sem blockchain)";
+  return `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(site.nome)} (site de teste)</title>
 <style>body{font:16px/1.5 system-ui,sans-serif;max-width:720px;margin:0 auto;padding:0 1.25rem 3rem;color:#202724;background:#f6f5f1}h1{margin:.75rem 0 .25rem;font-size:2rem;line-height:1.15}h2{font-size:1.125rem;margin:2rem 0 .5rem}.tag{display:inline-block;margin-top:2rem;background:#202724;color:#fff;padding:.25rem .625rem;border-radius:6px;font-size:.875rem;font-weight:600}dl{margin:1.25rem 0 0;display:grid;gap:.625rem}dt{color:#55605b;font-size:.875rem}dd{margin:0;overflow-wrap:anywhere}table{width:100%;border-collapse:collapse;font-size:.9375rem}td,th{border-bottom:1px solid #dfddd4;padding:.5rem .5rem .5rem 0;text-align:left;vertical-align:top}th{color:#55605b}.ok,.nao{font-weight:600;white-space:nowrap}.ok{color:#0f6b50}.nao{color:#a8201a}code{font-family:ui-monospace,Consolas,monospace;font-size:.9375em;overflow-wrap:anywhere}.fim{color:#55605b;font-size:.875rem;margin-top:2rem}</style>
-<span class="tag">TEST SITE · fictitious data</span><h1>${esc(site.nome)}</h1>
-<p>Sign in without a password: the vault proves you are on the list, without saying who you are.</p>
-<dl><div><dt>Origin</dt><dd><code>${esc(site.origem)}</code></dd></div><div><dt>Policy</dt><dd>${politica}</dd></div><div><dt>Accounts (pseudonyms)</dt><dd>${site.contas.size}</dd></div></dl>
-<h2>Latest attempts</h2><table><tr><th>Time</th><th>Result</th><th>Account or reason</th></tr>${linhas || "<tr><td colspan=3>None yet. Sign in from the vault, then reload this page.</td></tr>"}</table>
-<p class="fim">To sign in from the terminal: <code>node cofre/cli.mjs entrar ${esc(site.origem)}</code></p></html>`;
+<span class="tag">SITE DE TESTE · dados fictícios</span><h1>${esc(site.nome)}</h1>
+<p>Entre sem senha: o cofre prova que você está na lista, sem dizer quem você é.</p>
+<dl><div><dt>Origem</dt><dd><code>${esc(site.origem)}</code></dd></div><div><dt>Regra</dt><dd>${politica}</dd></div><div><dt>Contas (pseudônimos)</dt><dd>${site.contas.size}</dd></div></dl>
+<h2>Últimas tentativas</h2><table><tr><th>Hora</th><th>Resultado</th><th>Conta ou motivo</th></tr>${linhas || "<tr><td colspan=3>Nenhuma ainda. Entre pelo cofre e recarregue esta página.</td></tr>"}</table>
+<p class="fim">Para entrar pelo terminal: <code>node cofre/cli.mjs entrar ${esc(site.origem)}</code></p></html>`;
 }
 
 function servirSite(site, porta) {

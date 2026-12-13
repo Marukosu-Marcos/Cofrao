@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#202724">
-  <title>Cofrão · ZK password vault (prototype)</title>
+  <title>Cofrão · cofre de senhas com prova ZK (protótipo)</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./style.css">
 </head>
@@ -19,7 +19,7 @@
     <symbol id="i-repetir" viewBox="0 0 24 24"><path d="M19 12a7 7 0 11-2.05-4.95L19 9M19 4v5h-5"/></symbol>
   </svg>
 
-  <p class="aviso">Prototype · test data only · do not store real passwords</p>
+  <p class="aviso">Protótipo · só dados de teste · não guarde senhas reais</p>
 
   <header class="topo">
     <div class="marca">
@@ -29,110 +29,110 @@
       </svg>
       <h1>Cofrão</h1>
     </div>
-    <button id="trancar" type="button" class="secundario" hidden><svg class="i" aria-hidden="true"><use href="#i-cadeado"/></svg>Lock vault</button>
+    <button id="trancar" type="button" class="secundario" hidden><svg class="i" aria-hidden="true"><use href="#i-cadeado"/></svg>Trancar cofre</button>
   </header>
 
   <main>
     <!-- 1. Criar / desbloquear -->
     <section id="tela-cadeado" class="entrada">
       <div class="apresentacao">
-        <p class="chamada">Prove you belong. Keep your name to yourself.</p>
-        <p class="sub">An open-source vault that signs you in to integrated sites with a zero-knowledge proof instead of a password.</p>
+        <p class="chamada">Prove que faz parte. Guarde a sua senha.</p>
+        <p class="sub">Um cofre de código aberto que entra em sites integrados com uma prova de conhecimento zero no lugar da senha.</p>
         <ul class="pontos">
-          <li><svg class="i" aria-hidden="true"><use href="#i-ok"/></svg><span><b>No password sent.</b> The site gets a proof, never your secret.</span></li>
-          <li><svg class="i" aria-hidden="true"><use href="#i-ok"/></svg><span><b>A different pseudonym per site.</b> Same vault, separate accounts.</span></li>
-          <li><svg class="i" aria-hidden="true"><use href="#i-ok"/></svg><span><b>Single-use challenge.</b> A copied proof is refused.</span></li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-ok"/></svg><span><b>Nenhuma senha enviada.</b> O site recebe uma prova, nunca o seu segredo.</span></li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-ok"/></svg><span><b>Um pseudônimo diferente por site.</b> Mesmo cofre, contas separadas.</span></li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-ok"/></svg><span><b>Desafio de uso único.</b> Uma prova copiada é recusada.</span></li>
         </ul>
       </div>
 
       <div class="card">
-        <h2 id="titulo-cadeado">Create your vault</h2>
+        <h2 id="titulo-cadeado">Crie o seu cofre</h2>
         <form id="form-cadeado" autocomplete="off">
           <div class="campo">
-            <label for="senha">Master password</label>
+            <label for="senha">Senha mestra</label>
             <input id="senha" type="password" minlength="12" required autocomplete="new-password" aria-describedby="dica-senha msg-cadeado">
-            <p id="dica-senha" class="pequeno">Use a made-up password with at least 12 characters.</p>
+            <p id="dica-senha" class="pequeno">Use uma senha inventada, com 12 caracteres ou mais.</p>
           </div>
           <div id="linha-confirma" class="campo">
-            <label for="senha2">Confirm master password</label>
+            <label for="senha2">Confirme a senha mestra</label>
             <input id="senha2" type="password" minlength="12" autocomplete="new-password" aria-describedby="msg-cadeado">
           </div>
-          <label class="marcar"><input id="ver-senha" type="checkbox"> Show password</label>
+          <label class="marcar"><input id="ver-senha" type="checkbox"> Mostrar senha</label>
           <fieldset id="linha-identidade">
-            <legend>ZK identity</legend>
+            <legend>Identidade ZK</legend>
             <label class="opcao"><input type="radio" name="ident" value="nova" checked>
-              <span><b>New random identity</b><small>Join a list with an invite code.</small></span></label>
+              <span><b>Nova identidade aleatória</b><small>Entre em uma lista com um convite.</small></span></label>
             <label class="opcao"><input type="radio" name="ident" value="teste">
-              <span><b>Demo member #3</b><small>Public test secret, already on the Stellar-anchored list.</small></span></label>
+              <span><b>Membro de demonstração nº 3</b><small>Segredo público de teste, já na lista ancorada na Stellar.</small></span></label>
           </fieldset>
-          <button id="botao-cadeado" type="submit" class="largo">Create vault</button>
+          <button id="botao-cadeado" type="submit" class="largo">Criar cofre</button>
           <p id="msg-cadeado" class="msg" role="status"></p>
         </form>
-        <p class="pequeno rodape-card">Your vault is encrypted (scrypt + AES-256-GCM) and stored only in this browser. <button id="apagar" type="button" class="link">Delete local vault</button></p>
+        <p class="pequeno rodape-card">O cofre fica cifrado (scrypt + AES-256-GCM) e guardado só neste navegador. <button id="apagar" type="button" class="link">Apagar cofre local</button></p>
       </div>
     </section>
 
     <!-- 2. Cofre aberto -->
     <section id="tela-cofre" hidden>
-      <h2 id="titulo-cofre" class="so-leitor" tabindex="-1">Your vault is open</h2>
+      <h2 id="titulo-cofre" class="so-leitor" tabindex="-1">O seu cofre está aberto</h2>
 
       <ol id="passos" class="passos">
-        <li data-passo="1"><span class="num"></span><span>Create identity</span></li>
-        <li data-passo="2"><span class="num"></span><span>Join a list</span></li>
-        <li data-passo="3"><span class="num"></span><span>Sign in with proof</span></li>
+        <li data-passo="1"><span class="num"></span><span>Criar identidade</span></li>
+        <li data-passo="2"><span class="num"></span><span>Entrar em uma lista</span></li>
+        <li data-passo="3"><span class="num"></span><span>Entrar com prova</span></li>
       </ol>
 
       <div class="painel">
         <div class="lateral">
           <section class="card">
-            <h3>Your ZK identity</h3>
-            <p class="rotulo">Public commitment</p>
-            <p class="copiavel"><code id="compromisso"></code> <button id="copiar-compromisso" type="button" class="secundario">Copy</button></p>
-            <p class="pequeno">The only thing that leaves the vault when you join a list.</p>
+            <h3>A sua identidade ZK</h3>
+            <p class="rotulo">Compromisso público</p>
+            <p class="copiavel"><code id="compromisso"></code> <button id="copiar-compromisso" type="button" class="secundario">Copiar</button></p>
+            <p class="pequeno">A única coisa que sai do cofre quando você entra em uma lista.</p>
             <p class="pequeno" id="tipo-identidade"></p>
           </section>
 
           <section class="card" id="cartao-lista">
-            <h3><span id="titulo-lista" tabindex="-1">Join a list</span> <span id="estado-lista" class="etiqueta" hidden></span></h3>
+            <h3><span id="titulo-lista" tabindex="-1">Entre em uma lista</span> <span id="estado-lista" class="etiqueta" hidden></span></h3>
             <form id="form-cadastro">
               <div class="campo">
-                <label for="convite">Invite code</label>
+                <label for="convite">Convite</label>
                 <div class="linha">
                   <input id="convite" value="CONVITE-DEMO-1" autocomplete="off" spellcheck="false" aria-describedby="dica-convite msg-cadastro">
-                  <button type="submit">Join</button>
+                  <button type="submit">Entrar</button>
                 </div>
               </div>
-              <p id="dica-convite" class="pequeno">The registry (127.0.0.1:4100) receives your public commitment. Your secret stays in the vault.</p>
+              <p id="dica-convite" class="pequeno">O registro (127.0.0.1:4100) recebe o seu compromisso público. O segredo fica no cofre.</p>
             </form>
             <p id="msg-cadastro" class="msg" role="status"></p>
             <p id="ancoragem" class="pequeno"></p>
           </section>
 
           <section class="card" id="cartao-rede">
-            <h3>Network transport</h3>
+            <h3>Caminho na rede</h3>
             <div class="campo">
-              <label for="transporte">Connection to Stellar</label>
+              <label for="transporte">Conexão com a Stellar</label>
               <select id="transporte">
-                <option value="direto">Direct</option>
-                <option value="nym">Nym mixnet (public SDK)</option>
-                <option value="veu">Véu (if installed)</option>
+                <option value="direto">Direto</option>
+                <option value="nym">Mixnet da Nym (SDK público)</option>
+                <option value="veu">Véu (se instalado)</option>
               </select>
             </div>
             <p id="status-transporte" class="msg" role="status"></p>
             <div class="botoes">
-              <button id="testar-privacidade" type="button" class="secundario">Check privacy (IP echo)</button>
-              <button id="testar-transporte" type="button" class="secundario">Test Stellar RPC</button>
+              <button id="testar-privacidade" type="button" class="secundario">Conferir privacidade (IP)</button>
+              <button id="testar-transporte" type="button" class="secundario">Testar RPC da Stellar</button>
             </div>
-            <p class="pequeno">This setting applies only to public Stellar queries. The vault connects directly to the local demo sites and registry because a mixnet exit cannot reach 127.0.0.1.</p>
+            <p class="pequeno">Vale só para as consultas públicas à Stellar. O registro e os sites locais de demonstração são sempre chamados diretamente, porque a saída da mixnet não alcança 127.0.0.1.</p>
           </section>
         </div>
 
         <section class="card principal" id="cartao-entrar">
-          <h3 class="grande">Sign in with proof</h3>
-          <p class="sub">Each site asks a fresh question. Your vault answers with a proof that you are on the list, without saying which member you are.</p>
+          <h3 class="grande">Entrar com prova</h3>
+          <p class="sub">Cada site faz uma pergunta nova. O cofre responde com uma prova de que você está na lista, sem dizer qual membro você é.</p>
 
           <section class="fluxo" aria-labelledby="titulo-fluxo">
-            <div class="fluxo-topo"><h4 id="titulo-fluxo">Live steps</h4><p id="resumo-fluxo" class="pequeno" role="status">Sign in to a site and watch each step happen.</p></div>
+            <div class="fluxo-topo"><h4 id="titulo-fluxo">Etapas ao vivo</h4><p id="resumo-fluxo" class="pequeno" role="status">Entre em um site e veja cada etapa acontecer.</p></div>
             <ol id="fluxo"></ol>
           </section>
 
@@ -140,15 +140,15 @@
             <article class="site" data-site="caju">
               <h4>Loja Caju</h4>
               <p class="origem">127.0.0.1:4101</p>
-              <p class="pequeno">Accepts the list root anchored on <b>Stellar testnet</b>. Also runs the on-chain verifier (simulation).</p>
-              <button type="button" class="entrar largo">Sign in to Loja Caju</button>
+              <p class="pequeno">Aceita a raiz da lista ancorada na <b>testnet da Stellar</b>. Também roda o verificador da rede (simulação).</p>
+              <button type="button" class="entrar largo">Entrar na Loja Caju</button>
               <div class="resultado" aria-live="polite"></div>
             </article>
             <article class="site" data-site="mandacaru">
               <h4>Clube Mandacaru</h4>
               <p class="origem">127.0.0.1:4102</p>
-              <p class="pequeno">Accepts the local registry root. The proof is verified on the site's server. No blockchain.</p>
-              <button type="button" class="entrar largo">Sign in to Clube Mandacaru</button>
+              <p class="pequeno">Aceita a raiz do registro local. A prova é verificada no servidor do site. Sem blockchain.</p>
+              <button type="button" class="entrar largo">Entrar no Clube Mandacaru</button>
               <div class="resultado" aria-live="polite"></div>
             </article>
           </div>
@@ -157,48 +157,48 @@
 
           <div class="replay">
             <div>
-              <h4>Try to cheat</h4>
-              <p class="pequeno" id="dica-replay">Sign in to a site. Then send the same proof again. The challenge is single-use, so the site must refuse it.</p>
+              <h4>Tente trapacear</h4>
+              <p class="pequeno" id="dica-replay">Entre em um site e envie a mesma prova de novo. O desafio é de uso único, então o site tem que recusar.</p>
             </div>
-            <button id="replay" type="button" class="secundario" disabled><svg class="i" aria-hidden="true"><use href="#i-repetir"/></svg><span id="rotulo-replay">Replay last proof</span></button>
+            <button id="replay" type="button" class="secundario" disabled><svg class="i" aria-hidden="true"><use href="#i-repetir"/></svg><span id="rotulo-replay">Repetir a última prova</span></button>
             <div id="resultado-replay" aria-live="polite"></div>
           </div>
         </section>
       </div>
 
-      <section class="extras" aria-label="More">
-        <h3 class="rotulo">More in this vault</h3>
+      <section class="extras" aria-label="Mais">
+        <h3 class="rotulo">Mais neste cofre</h3>
 
         <details>
-          <summary><svg class="i" aria-hidden="true"><use href="#i-seta"/></svg><span><b>Ordinary passwords</b><small>For sites without proof login</small></span></summary>
+          <summary><svg class="i" aria-hidden="true"><use href="#i-seta"/></svg><span><b>Senhas comuns</b><small>Para sites sem login por prova</small></span></summary>
           <div class="dentro">
-            <p class="pequeno">For sites that still require passwords, the vault stores them in encrypted form. Use only made-up passwords.</p>
+            <p class="pequeno">Para sites que ainda pedem senha, o cofre guarda a senha cifrada. Use só senhas inventadas.</p>
             <form id="form-senha" class="tres" autocomplete="off">
-              <div class="campo"><label for="s-site">Site</label><input id="s-site" placeholder="site.example" required></div>
-              <div class="campo"><label for="s-usuario">User</label><input id="s-usuario" required></div>
-              <div class="campo"><label for="s-senha">Password</label><input id="s-senha" type="password" required autocomplete="new-password"></div>
-              <button type="submit">Add</button>
+              <div class="campo"><label for="s-site">Site</label><input id="s-site" placeholder="site.exemplo" required></div>
+              <div class="campo"><label for="s-usuario">Usuário</label><input id="s-usuario" required></div>
+              <div class="campo"><label for="s-senha">Senha</label><input id="s-senha" type="password" required autocomplete="new-password"></div>
+              <button type="submit">Adicionar</button>
             </form>
             <ul id="lista-senhas"></ul>
           </div>
         </details>
 
         <details>
-          <summary><svg class="i" aria-hidden="true"><use href="#i-seta"/></svg><span><b>Network log</b><small><span id="conta-log">0</span> calls in this session</small></span></summary>
+          <summary><svg class="i" aria-hidden="true"><use href="#i-seta"/></svg><span><b>Registro de rede</b><small><span id="conta-log">0</span> chamadas nesta sessão</small></span></summary>
           <div class="dentro">
             <table>
-              <thead><tr><th scope="col">Time</th><th scope="col">Call</th><th scope="col">Transport</th><th scope="col">Status</th><th scope="col">ms</th></tr></thead>
+              <thead><tr><th scope="col">Hora</th><th scope="col">Chamada</th><th scope="col">Caminho</th><th scope="col">Resposta</th><th scope="col">ms</th></tr></thead>
               <tbody id="log"></tbody>
             </table>
-            <p class="pequeno">Registry, site and Stellar calls, each with the transport it used. The IP echo test is not listed.</p>
-            <button id="limpar-log" type="button" class="secundario">Clear log</button>
+            <p class="pequeno">Chamadas ao registro, aos sites e à Stellar, cada uma com o caminho usado. O teste de IP não aparece aqui.</p>
+            <button id="limpar-log" type="button" class="secundario">Limpar registro</button>
           </div>
         </details>
       </section>
     </section>
   </main>
 
-  <footer>Open source · ZK proofs: Groth16 (BLS12-381) via snarkjs in the browser · Stellar testnet (reads/simulation; the registry may anchor roots) · Network transport: direct by default. Optional: the vault's public Stellar reads can go through the Nym mixnet.</footer>
+  <footer>Código aberto · Provas ZK: Groth16 (BLS12-381) com snarkjs no navegador · Testnet da Stellar (leitura e simulação; o registro pode ancorar raízes) · Rede: direta por padrão. Opcional: as leituras públicas da Stellar feitas pelo cofre podem passar pela mixnet da Nym.</footer>
   <script type="module" src="./main.js"></script>
 </body>
 </html>
