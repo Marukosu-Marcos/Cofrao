@@ -60,14 +60,15 @@ Real transactions, not simulations. They call `access()` on the Cofrão access-l
 | Testnet only; `caatinga.config.ts` and `caatinga.artifacts.json` in the repo | [`caatinga.config.ts`](caatinga.config.ts) (testnet only), [`caatinga.artifacts.json`](caatinga.artifacts.json); no mainnet deployment exists |
 | Open-source license | Apache-2.0 ([LICENSE](LICENSE)), third-party notices in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) |
 
-## Carnê do Cofrão (payments in parts)
+## Combinado do Cofrão (payments in parts)
 
 After logging in with a Cofrão proof, the buyer pays an order in parts with a Stellar asset (native XLM on testnet). The `carne` contract holds the parts, pays the merchant in the same transaction that completes the total, and returns the parts to the buyer if the deadline passes first. No admin, no upgrade, no fee. Testnet prototype, not audited, no real funds.
 
-- Contract, deployed with `ctg deploy carne`: [`CBYK5RFRVXTNYPYLDHIGXROLMM3IB2JBD574DSFOBNSHQRDZPXZV224B`](https://stellar.expert/explorer/testnet/contract/CBYK5RFRVXTNYPYLDHIGXROLMM3IB2JBD574DSFOBNSHQRDZPXZV224B); source in `contracts/carne/` (8 unit tests: `cargo test -p carne --lib`).
-- Run it: `npm run carne:demo` (about 2 minutes, real testnet transactions from throwaway accounts, no key needed). It ends with `all as expected`.
+- Contract, deployed with `ctg deploy carne`: [`CBYK5RFRVXTNYPYLDHIGXROLMM3IB2JBD574DSFOBNSHQRDZPXZV224B`](https://stellar.expert/explorer/testnet/contract/CBYK5RFRVXTNYPYLDHIGXROLMM3IB2JBD574DSFOBNSHQRDZPXZV224B); source in `contracts/carne/` (8 unit tests: `cargo test --manifest-path contracts/carne/Cargo.toml --lib`).
+- Run it: `npm run combinado:demo` (about 2 minutes, real testnet transactions from throwaway accounts, no key needed). It ends with `all as expected`.
 - Settlement: [`46ac5605…`](https://stellar.expert/explorer/testnet/tx/46ac56054f782f1df9d5c253c669864767469182fd62d935c268d4c323f5e157) (third part pays the merchant). Refund after the deadline: [`d56915a3…`](https://stellar.expert/explorer/testnet/tx/d56915a382884c87396460f7a1e63fca84d88bb8128d40185ae607e753c7cf8f).
-- All transactions, cost analysis, risks and compliance notes: [`docs/CARNE.md`](docs/CARNE.md).
+- The contract was deployed under its working name, `carne`, so its folder and its Caatinga entry keep that name.
+- All transactions, cost analysis, risks and compliance notes: [`docs/COMBINADO.md`](docs/COMBINADO.md).
 
 ## Problem
 

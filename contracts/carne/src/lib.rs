@@ -1,5 +1,5 @@
 #![no_std]
-//! Carnê do Cofrão: pay for an order in parts with a Stellar asset. TESTNET prototype, not audited.
+//! Combinado do Cofrão: pay for an order in parts with a Stellar asset. TESTNET prototype, not audited.
 //!
 //! The contract holds the parts. When the total is reached, the same transaction pays the merchant.
 //! If the deadline passes first, anyone can trigger the refund, and only the buyer receives it.

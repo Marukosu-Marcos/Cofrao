@@ -1,8 +1,8 @@
-// Carnê do Cofrão on Stellar TESTNET: real transactions, throwaway accounts funded by friendbot, no real funds.
+// Combinado do Cofrão on Stellar TESTNET: real transactions, throwaway accounts funded by friendbot, no real funds.
 //   A. login with a Cofrão proof, then an order paid in 3 parts -> the merchant receives the total
 //   B. order paid in part, deadline passes                      -> the buyer gets the part back
 // Also checks that an overpayment and an early refund are refused (by simulation: nothing is sent).
-// Usage: node scripts/carne-demo.mjs   (CARNE_ID=C... to use another contract)
+// Usage: node scripts/combinado-demo.mjs   (CARNE_ID=C... to use another contract)
 // Exit code 0 only if every result is the expected one.
 import assert from "node:assert/strict";
 import { createHash, randomBytes } from "node:crypto";

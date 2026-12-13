@@ -1,10 +1,12 @@
-# Carnê do Cofrão
+# Combinado do Cofrão
 
 **Pay for an order in parts, with no credit card, after logging in with a zero-knowledge proof.** Testnet prototype, not audited, no real funds.
 
 ## Problem
 
-In Brazil, the *carnê* (a booklet of monthly slips) lets people pay a shop in parts without a credit card. The usual version asks for personal data up front, and a buyer who stops halfway depends on the shop to get the money back.
+Many people want to buy something they cannot pay for at once and have no credit card limit for. If they pay the shop ahead in parts, the shop holds the money, and a buyer who stops halfway depends on the shop to get it back.
+
+Combinado ("agreed", in Portuguese) is one agreement between one buyer and one shop, kept by a contract: the buyer sets money aside in parts, and the shop is paid only when the total is complete.
 
 ## How it works
 
@@ -29,14 +31,16 @@ This is a prepaid plan: the buyer receives the goods after the last part. It is 
 ```sh
 npx -y -p @caatinga/cli@3.14.1 ctg build carne
 npx -y -p @caatinga/cli@3.14.1 ctg deploy carne --network testnet --source <identity> --force --no-generate   # only to deploy your own copy
-npm run carne:demo   # about 2 minutes; uses the contract in caatinga.artifacts.json; no key needed
+npm run combinado:demo   # about 2 minutes; uses the contract in caatinga.artifacts.json; no key needed
 ```
 
 ## Transactions and costs
 
+Naming: the contract was built and deployed under the working name `carne`. Its folder, its Caatinga entry and the logs in `docs/carne/` keep that name because they record what was actually run. The logs show the demo under its earlier command, `carne:demo`.
+
 Contract (testnet), deployed with `ctg deploy carne`: [`CBYK5RFRVXTNYPYLDHIGXROLMM3IB2JBD574DSFOBNSHQRDZPXZV224B`](https://stellar.expert/explorer/testnet/contract/CBYK5RFRVXTNYPYLDHIGXROLMM3IB2JBD574DSFOBNSHQRDZPXZV224B). Asset: native XLM through its Stellar Asset Contract `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`. Deploy log: `docs/carne/deploy-carne.txt`. Full demo output: `docs/carne/demo-output.txt`.
 
-Real transactions from one run of `npm run carne:demo` (12/12, throwaway friendbot accounts). Fee is the `feeCharged` read back from the RPC for each transaction.
+Real transactions from one run of the demo, now `npm run combinado:demo` (12/12, throwaway friendbot accounts). Fee is the `feeCharged` read back from the RPC for each transaction.
 
 | Step | Result | Fee charged (stroops) | Fee (XLM) | Transaction |
 |---|---|---|---|---|
@@ -66,6 +70,7 @@ This is our own reading, not legal advice.
 
 - **Payer privacy.** The Stellar account, amounts and dates are public. The proof hides who logged in, not who paid. The shop can link the pseudonym to the account.
 - **Holding customer money.** The contract holds parts until settlement or refund. A real service in Brazil must check with a lawyer whether payment and virtual-asset rules of the Central Bank apply.
+- **Price received in advance.** Selling goods to the public with the price received in advance may need prior authorization from the Ministry of Finance in Brazil (Law 5,768/1971, art. 7, II). Here the shop is paid only when the total is complete, but we have no legal opinion that this is enough.
 - **Identification.** A shop still has its own duties, such as invoices and anti-money-laundering checks. Pseudonymous login does not remove them.
 - **Consumer rights.** The contract does not handle returns, delivery disputes or cancellation after settlement. The shop must.
 - **Early exit.** The buyer cannot cancel before the deadline; the money waits until then (90 days at most).
