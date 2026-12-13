@@ -4,6 +4,32 @@
 
 > Hackathon prototype with fictional data. Not audited. Do not use real passwords, identities or mainnet accounts.
 
+## Judge quick start (about 5 minutes, no key from us)
+
+You need Node.js 22 or newer (`node -v`), npm and internet access. No Stellar account, no Rust, no stellar CLI. Run everything from the repo folder.
+
+| # | Command | What you should see |
+|---|---|---|
+| 1 | `npm ci` | Installs dependencies, no errors |
+| 2 | `npm test` | `pass 15`, `fail 0` (offline) |
+| 3 | `npm run prova:onchain` | Four stellar.expert links: case 1 `SUCCESS`, cases 2 and 3 `FAILED (contract error #5)`, case 4 `FAILED (contract error #4)`. These are real testnet transactions paid by a throwaway account created by the script |
+| 4 | `npm run setup:testnet` | Creates your own throwaway testnet account and your own access-list contract; ends with `is_known_root = true` and the links |
+| 5 | Terminal 1, bash: `ANCORAR_STELLAR=1 npm run sites` | `ancoragem Stellar: LIGADA` and three local addresses (ports 4100, 4101, 4102). Leave it running |
+|   | Terminal 1, PowerShell: `$env:ANCORAR_STELLAR='1'; npm run sites` | Same |
+| 6 | Terminal 2: `npm run web` | Vite serves the vault at `http://127.0.0.1:4199`. Leave it running |
+| 7 | Browser, `http://127.0.0.1:4199`: create a vault (fictitious password, 12+ characters, "New random identity"), click **Join** with `CONVITE-DEMO-1` | "Joined at position #16", then the new root "anchored on Stellar testnet (tx …)". Takes 5 to 10 seconds: it is a real transaction signed by your throwaway account |
+| 8 | Click **Sign in with proof** under **Loja Caju**, then under **Clube Mandacaru** | `ACCEPTED` on both, with two different pseudonyms |
+| 9 | Click **Replay last proof** | `REPLAY REFUSED` |
+
+If something goes wrong:
+- **Port already in use (`EADDRINUSE`)**: another program is using 4100, 4101, 4102 or 4199. Close it and run the command again.
+- **The page shows "Unlock your vault" instead of "Create"**: this browser has a vault from an earlier run. Click **Delete local vault** (it only removes the local test vault).
+- **Join or Loja Caju is refused after you restarted `npm run sites`**: the registry starts again from the 16 test members, so click **Delete local vault**, create the vault again and join with `CONVITE-DEMO-1` (invites reset on restart).
+- **Steps 3 or 4 fail with a network or friendbot error**: Stellar testnet or its faucet is unavailable. Wait a minute and run the command again; both are safe to repeat. Steps 1 and 2 and `npm run demo` do not need the network.
+- **Start over**: stop both terminals, delete the `.dados` folder, and repeat from step 4.
+
+Details of each step are in [How to run](#how-to-run).
+
 ## Proof on-chain (Stellar testnet)
 
 Real transactions, not simulations. They call `access()` on the Cofrão access-list contract, which checks the root and the nullifier and asks the Groth16 verifier (deployed with `ctg deploy`) to check the proof. Run them yourself with `npm run prova:onchain` (no key needed: the script creates a throwaway account funded by friendbot).
@@ -21,15 +47,17 @@ Real transactions, not simulations. They call `access()` on the Cofrão access-l
 |---|---|
 | Caatinga ZK flow (`ctg zk init`, `ctg zk build`) or a justified alternative | Run in our earlier project, not in this repo. Justification: Cofrão uses the same circuit, and rebuilding it would replace the proving key that came out of the ceremony. We reuse the artifacts byte for byte (hashes in `ceremony/`) and used `ctg build` and `ctg deploy` here. See [How Caatinga is used](#how-caatinga-is-used) |
 | Original circuit | `zk/circuits/main.circom` (Merkle membership + nullifier + signal). Reused from our earlier project, declared in [Reused vs new](#reused-vs-new) |
-| Verifier deployed on testnet with Caatinga | `ctg deploy verifier`: [`CD6VCGT73NJKZAKJUEEZDVKK6J6PT4E53HAOBZOPGUMUTEBYQAP46FBQ`](https://stellar.expert/explorer/testnet/contract/CD6VCGT73NJKZAKJUEEZDVKK6J6PT4E53HAOBZOPGUMUTEBYQAP46FBQ); `caatinga.config.ts`, `caatinga.artifacts.json` (written by the tool), log in `docs/ctg/deploy-verifier.txt` |
+| Verifier deployed on testnet with Caatinga | `ctg deploy verifier`: [`CD6VCGT73NJKZAKJUEEZDVKK6J6PT4E53HAOBZOPGUMUTEBYQAP46FBQ`](https://stellar.expert/explorer/testnet/contract/CD6VCGT73NJKZAKJUEEZDVKK6J6PT4E53HAOBZOPGUMUTEBYQAP46FBQ); `caatinga.config.ts`, `caatinga.artifacts.json` (seeded with the empty file from `ctg init --minimal`, see FRICTION-LOG item 10; all content written by `ctg deploy`, never edited by hand), log in `docs/ctg/deploy-verifier.txt` |
 | Valid proof accepted and invalid proof rejected on-chain | Table above; `npm run prova:onchain`; hashes in `deploy/testnet.json` |
 | Threat model | [`docs/THREAT-MODEL.md`](docs/THREAT-MODEL.md) |
 | Circuit, verifier contract and proof scripts in the repo | `zk/circuits/`, `zk/contracts/verifier/`, `contracts/access-list/`, `lib/zk.mjs`, `scripts/prova-onchain.mjs` |
 | Repeatable deploy instructions | [Reproduce](#reproduce) |
-| Automated test showing an invalid proof rejected | Offline: `npm test` (`tests/login.test.mjs`, tampered public signals). On testnet: `npm run test:stellar` (simulation) and `npm run prova:onchain` (real transactions; exits non-zero unless the three rejections fail on-chain with the expected error) |
+| Automated test showing an invalid proof rejected | Offline: `npm test` (`tests/login.test.mjs`, tampered public signals). On testnet: `npm run test:stellar` (simulation) and `npm run prova:onchain` (real transactions; exits non-zero unless the three rejections fail on-chain with the expected error). Contract level: `cargo test -p access-list --lib` (`contracts/access-list/src/test.rs`: bad proof rejected without storing the nullifier, unknown root, non-canonical inputs) |
 | Demo video (max 3 min) | Link in the submission form |
 | Caatinga friction log | [`FRICTION-LOG.md`](FRICTION-LOG.md) |
 | `ctg doctor`, first and last run | `docs/ctg/doctor-antes-sem-config.txt` (first run in this repo), `docs/ctg/doctor-antes.txt`, `docs/ctg/doctor-depois.txt` (last, "Status: ready"). The outputs from the earlier project were not kept |
+| Usage metrics (time to first `ctg deploy`, commands used and ignored, versions, starting template) | [`FRICTION-LOG.md`](FRICTION-LOG.md), item 10 |
+| Testnet only; `caatinga.config.ts` and `caatinga.artifacts.json` in the repo | [`caatinga.config.ts`](caatinga.config.ts) (testnet only), [`caatinga.artifacts.json`](caatinga.artifacts.json); no mainnet deployment exists |
 | Open-source license | Apache-2.0 ([LICENSE](LICENSE)), third-party notices in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) |
 
 ## Problem
@@ -80,7 +108,7 @@ Prerequisites: Node.js 22+ (developed on Node 24, Windows), npm, internet access
 
 ```sh
 npm ci
-npm run demo          # ONE command: starts registry + 2 sites, runs the full flow, writes docs/resultado-demo.json
+npm run demo          # ONE command: starts registry + 2 sites, runs the full flow, overwrites docs/resultado-demo.json (tracked; git status will show it changed)
 ```
 
 Tests:
@@ -88,7 +116,7 @@ Tests:
 ```sh
 npm test                          # unit tests, offline (Stellar replaced by a test double)
 npm run test:e2e                  # end-to-end over real HTTP, servers started in-process, offline
-E2E_STELLAR=1 npm run test:e2e    # same, plus Loja Caju steps against Stellar testnet (PowerShell: $env:E2E_STELLAR='1')
+E2E_STELLAR=1 npm run test:e2e    # same, plus Loja Caju steps against Stellar testnet (PowerShell: $env:E2E_STELLAR='1'; npm run test:e2e)
 npm run test:stellar              # real Stellar testnet simulations (is_known_root, verify_proof_embedded)
 npm run test:transporte           # transport adapters (direct / nym / véu)
 npm run prova:onchain             # REAL testnet transactions: 1 proof accepted, 3 rejected (prints the links)
@@ -98,7 +126,7 @@ npm run prova:onchain             # REAL testnet transactions: 1 proof accepted,
 
 ```sh
 npm run setup:testnet   # once, optional but recommended: your own throwaway testnet account + your own access-list contract
-ANCORAR_STELLAR=1 npm run sites   # terminal 1 (PowerShell: $env:ANCORAR_STELLAR='1'; npm run sites). Without setup:testnet use plain: npm run sites
+ANCORAR_STELLAR=1 npm run sites   # terminal 1 (PowerShell: $env:ANCORAR_STELLAR='1'; npm run sites). Without setup:testnet, run only: npm run sites (in PowerShell, first clear it: Remove-Item Env:ANCORAR_STELLAR)
 #                     registry http://127.0.0.1:4100, Loja Caju http://127.0.0.1:4101, Clube Mandacaru http://127.0.0.1:4102
 npm run web        # terminal 2: web vault http://127.0.0.1:4199
 ```
@@ -138,7 +166,7 @@ What the sites do at login is **read-only**: `simulateTransaction` of `is_known_
 
 The first deployment (used for the first demo recording: access-list `CC6T6KZB…`, verifier `CCGET62Y…` published with `stellar contract deploy`) is kept under `implantacaoAnterior` in `deploy/testnet.json`; the code no longer uses it.
 
-Testnet contracts expire if nobody extends their TTL, and the ring keeps only the 6 latest roots: after 5 registrations anchored in our contract, the root of the 16 TEST members drops out. Use `npm run setup:testnet` for your own instance.
+Testnet contracts expire if nobody extends their TTL, and the ring keeps only the 6 latest roots: after 6 registrations anchored in our contract, the root of the 16 TEST members drops out. Use `npm run setup:testnet` for your own instance.
 
 ## Status
 
@@ -152,7 +180,7 @@ Testnet contracts expire if nobody extends their TTL, and the ring keeps only th
 | Root anchored in Cofrão access-list on testnet | done (deploy + `set_root` tx above) |
 | Verifier deployed with `ctg deploy` | done (`caatinga.artifacts.json`) |
 | Proof accepted and rejected by the contract, as real transactions | done & checked by `npm run prova:onchain` (links above) |
-| Judge path: own testnet account and contract, new member accepted by Loja Caju | done & tested on testnet with the Node client (`TESTNET_LOCAL=1 node --test --test-force-exit tests-rede/testnet-local.test.mjs`) and by hand in the browser from a fresh clone |
+| Judge path: own testnet account and contract, new member accepted by Loja Caju | done & tested on testnet with the Node client (`TESTNET_LOCAL=1 node --test --test-force-exit tests-rede/testnet-local.test.mjs`; PowerShell: `$env:TESTNET_LOCAL='1'; node --test --test-force-exit tests-rede/testnet-local.test.mjs`) and by hand in the browser from a fresh clone |
 | On-chain proof verification at login | **simulated** (`simulateTransaction`, no tx). The real transactions are a separate script, not the site login |
 | Revocation (registry policy, admin bearer token) | done & tested (e2e, Mandacaru); no on-chain revocation flow |
 | Basic per-IP rate limit, cap on pending challenges | present (CORE), not load-tested |
@@ -201,7 +229,7 @@ Full list with file:line and fixes: [`docs/SECURITY-REVIEW.md`](docs/SECURITY-RE
 2. `npm test` (15 tests, offline), `npm run test:e2e` (offline; add `E2E_STELLAR=1` for the testnet steps), `npm run test:stellar` (testnet reads).
 3. `npm run demo` runs the whole flow in one command; `npm run sites` + `npm run web` for the web vault; `npm run prova:onchain` sends the accepted and rejected proofs; `npm run setup:testnet` gives you your own contract.
 4. Contract: `cargo build --release --target wasm32v1-none -p access-list`; the wasm SHA-256 should match `deploy/testnet.json`. Tests: `cargo test -p access-list --lib`.
-5. Verifier with Caatinga (needs Rust with the `wasm32v1-none` target, the stellar CLI and a funded testnet identity, e.g. `stellar keys generate me --network testnet --fund`): `npx ctg doctor --network testnet --source me`, `npx ctg build verifier`, `npx ctg deploy verifier --network testnet --source me --force`. The tool rewrites `caatinga.artifacts.json` with your contract ID. To use it, deploy an access-list instance that points to it and put both IDs in `deploy/testnet.json`.
+5. Verifier with Caatinga (needs Rust with the `wasm32v1-none` target, the stellar CLI and a funded testnet identity, e.g. `stellar keys generate me --network testnet --fund`): `npx ctg doctor --network testnet --source me`, `npx ctg build verifier`, `npx ctg deploy verifier --network testnet --source me --no-generate`. The tool rewrites `caatinga.artifacts.json` with your contract ID. To use it, deploy an access-list instance that points to it and put both IDs in `deploy/testnet.json`.
 6. Artifacts: compare the SHA-256 of `zk/circuit_final.zkey` and `zk/verification_key.json` with `ceremony/`.
 
 Not reproducible from this repo alone: recompiling the circuit and re-running the ceremony check (needs the `.ptau` and `r1cs` of the earlier project), and anchoring new roots in **our** contract (needs our admin key; `npm run setup:testnet` gives you your own).

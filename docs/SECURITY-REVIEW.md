@@ -7,7 +7,7 @@ This is an internal review by the team. It is **not** an independent audit and m
 
 Note: in this file, "Caatinga access-list/contract/admin/repo" means our own earlier project built with the Caatinga toolkit, not anything operated by the Caatinga team.
 
-Note: this is an older snapshot. Some items listed as open have since been fixed (H-2, L-2 and part of M-5), and the baseline commit `2b8ed9f` and the line numbers cited are not present in this repo.
+Note: this is an older snapshot. Some items listed as open have since been fixed (H-2, L-2 and part of M-5), and the baseline commit `2b8ed9f` and the line numbers cited are not present in this repo. Since this review, `scripts/prova-onchain.mjs` and `scripts/setup-testnet.mjs` sign and send real testnet transactions with throwaway friendbot accounts; the site login path (`lib/stellar.mjs`) is still read-only simulation.
 
 ## Summary of the actionable list (for CORE, ordered)
 
