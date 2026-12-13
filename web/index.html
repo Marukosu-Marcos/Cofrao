@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <!-- Icones usados na tela (traço, herdam a cor do texto) -->
+  <!-- Ícones usados na tela (traço, herdam a cor do texto) -->
   <svg class="sprite" aria-hidden="true" focusable="false">
     <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
     <symbol id="i-nao" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
@@ -51,7 +51,7 @@
           <div class="campo">
             <label for="senha">Master password</label>
             <input id="senha" type="password" minlength="12" required autocomplete="new-password" aria-describedby="dica-senha msg-cadeado">
-            <p id="dica-senha" class="pequeno">12 characters or more. Use a made-up one, this is a test.</p>
+            <p id="dica-senha" class="pequeno">Use a made-up password with at least 12 characters.</p>
           </div>
           <div id="linha-confirma" class="campo">
             <label for="senha2">Confirm master password</label>
@@ -68,7 +68,7 @@
           <button id="botao-cadeado" type="submit" class="largo">Create vault</button>
           <p id="msg-cadeado" class="msg" role="status"></p>
         </form>
-        <p class="pequeno rodape-card">Stored encrypted (scrypt + AES-256-GCM) in this browser only. <button id="apagar" type="button" class="link">Delete local vault</button></p>
+        <p class="pequeno rodape-card">Your vault is encrypted (scrypt + AES-256-GCM) and stored only in this browser. <button id="apagar" type="button" class="link">Delete local vault</button></p>
       </div>
     </section>
 
@@ -102,7 +102,7 @@
                   <button type="submit">Join</button>
                 </div>
               </div>
-              <p id="dica-convite" class="pequeno">Sends only the commitment to the registry (127.0.0.1:4100). Never the secret.</p>
+              <p id="dica-convite" class="pequeno">The registry (127.0.0.1:4100) receives your public commitment. Your secret stays in the vault.</p>
             </form>
             <p id="msg-cadastro" class="msg" role="status"></p>
             <p id="ancoragem" class="pequeno"></p>
@@ -111,7 +111,7 @@
           <section class="card" id="cartao-rede">
             <h3>Network transport</h3>
             <div class="campo">
-              <label for="transporte">The vault reads Stellar through</label>
+              <label for="transporte">Connection to Stellar</label>
               <select id="transporte">
                 <option value="direto">Direct</option>
                 <option value="nym">Nym mixnet (public SDK)</option>
@@ -123,7 +123,7 @@
               <button id="testar-privacidade" type="button" class="secundario">Check privacy (IP echo)</button>
               <button id="testar-transporte" type="button" class="secundario">Test Stellar RPC</button>
             </div>
-            <p class="pequeno">Only the vault's public Stellar reads use this choice. The local demo sites and registry are always direct: a mixnet exit cannot reach 127.0.0.1.</p>
+            <p class="pequeno">This setting applies only to public Stellar queries. The vault connects directly to the local demo sites and registry because a mixnet exit cannot reach 127.0.0.1.</p>
           </section>
         </div>
 
@@ -158,7 +158,7 @@
           <div class="replay">
             <div>
               <h4>Try to cheat</h4>
-              <p class="pequeno" id="dica-replay">Sign in to a site first, then send the very same proof again. The challenge is single-use, so the site must refuse it.</p>
+              <p class="pequeno" id="dica-replay">Sign in to a site. Then send the same proof again. The challenge is single-use, so the site must refuse it.</p>
             </div>
             <button id="replay" type="button" class="secundario" disabled><svg class="i" aria-hidden="true"><use href="#i-repetir"/></svg><span id="rotulo-replay">Replay last proof</span></button>
             <div id="resultado-replay" aria-live="polite"></div>
@@ -172,7 +172,7 @@
         <details>
           <summary><svg class="i" aria-hidden="true"><use href="#i-seta"/></svg><span><b>Ordinary passwords</b><small>For sites without proof login</small></span></summary>
           <div class="dentro">
-            <p class="pequeno">Sites without proof login still use passwords. The vault keeps them encrypted, nothing more. Use made-up ones.</p>
+            <p class="pequeno">For sites that still require passwords, the vault stores them in encrypted form. Use only made-up passwords.</p>
             <form id="form-senha" class="tres" autocomplete="off">
               <div class="campo"><label for="s-site">Site</label><input id="s-site" placeholder="site.example" required></div>
               <div class="campo"><label for="s-usuario">User</label><input id="s-usuario" required></div>

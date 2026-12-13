@@ -209,6 +209,15 @@ footer { color: var(--suave); font-size: .8125rem; padding-block: 2.5rem; }
 #fluxo li.agora .tempo { color: var(--marca-forte); font-weight: 600; }
 
 /* ---------- telas maiores ---------- */
+@media (max-width: 420px) {
+  .topo, main, footer { padding-inline: .875rem; }
+  .card { padding: 1rem; }
+  .fluxo { padding: .75rem; }
+  #fluxo li { grid-template-columns: 26px minmax(0, 1fr); column-gap: .5rem; }
+  #fluxo .tempo { grid-column: 2; }
+  .aviso { text-wrap: balance; }
+}
+
 @media (max-width: 639px) {
   #lista-senhas li span { flex-basis: 100%; }
   .passos li { flex-direction: column; align-items: flex-start; gap: .375rem; font-size: .875rem; }
@@ -224,7 +233,12 @@ footer { color: var(--suave); font-size: .8125rem; padding-block: 2.5rem; }
   .sites, .comparacao .par { grid-template-columns: 1fr 1fr; }
   .replay { grid-template-columns: 1fr auto; align-items: center; }
   #resultado-replay { grid-column: 1 / -1; }
-  .site > .pequeno { min-height: 4.5em; } /* botoes dos dois sites na mesma altura */
+  .site > .pequeno { min-height: 4.5em; }
+  @supports (grid-template-rows: subgrid) {
+    .sites { row-gap: 0; }
+    .site { display: grid; grid-row: span 5; grid-template-rows: subgrid; align-self: stretch; }
+    .site > .pequeno { min-height: 0; }
+  }
   .tres { grid-template-columns: 1fr 1fr 1fr auto; }
 }
 @media (min-width: 940px) {
