@@ -125,6 +125,23 @@ function telaCadeado() {
 function mostrarSenha(sim) { $("ver-senha").checked = sim; $("senha").type = $("senha2").type = sim ? "text" : "password"; }
 $("ver-senha").onchange = (e) => mostrarSenha(e.target.checked);
 
+// Erros do formulario em portugues no lugar do balao do navegador (que sai no idioma do navegador).
+// So o balao e cancelado: required e minlength continuam valendo.
+const erroDoCampo = (el) => (el.validity.valueMissing ? (el.id === "senha2" ? "Confirme a senha mestra." : "Digite a senha mestra.") : el.validity.tooShort ? "Use pelo menos 12 caracteres." : "Confira este campo.");
+$("form-cadeado").addEventListener("invalid", (e) => {
+  e.preventDefault();
+  e.target.setAttribute("aria-invalid", "true");
+  const primeiro = $("form-cadeado").querySelector("input:invalid");
+  if (e.target !== primeiro) return;
+  msg($("msg-cadeado"), erroDoCampo(primeiro), "erro");
+  primeiro.focus();
+}, true);
+$("form-cadeado").addEventListener("input", (e) => {
+  if (!e.target.hasAttribute("aria-invalid")) return;
+  e.target.removeAttribute("aria-invalid");
+  msg($("msg-cadeado"), "");
+});
+
 $("form-cadeado").onsubmit = async (e) => {
   e.preventDefault();
   const m = $("msg-cadeado"), senha = $("senha").value;
@@ -135,6 +152,7 @@ $("form-cadeado").onsubmit = async (e) => {
       cofre = await Cofre.abrir(armazem, senha);
     } else {
       if (senha.length < 12) throw new Error("A senha mestra precisa ter 12 caracteres ou mais.");
+      if (!$("senha2").value) throw new Error("Confirme a senha mestra.");
       if (senha !== $("senha2").value) throw new Error("As senhas não são iguais.");
       const teste = document.querySelector("input[name=ident]:checked").value === "teste";
       const identidade = teste ? (({ secret, trapdoor }) => ({ secret: String(secret), trapdoor: String(trapdoor) }))(testMember(3)) : undefined;
